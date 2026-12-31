@@ -1,0 +1,6 @@
+{
+  "appId": "com.oppo.coloros17.findx9ultra",
+  "appName": "ColorOS 17 · Find X9 Ultra",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
