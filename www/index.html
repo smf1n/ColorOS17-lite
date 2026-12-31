@@ -1,0 +1,2315 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e1a">
+<meta name="color-scheme" content="dark light">
+<title>ColorOS 17 · Find X9 Ultra</title>
+<style>
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root{
+  --ease-spring:cubic-bezier(.22,1,.36,1);
+  --ease-bounce:cubic-bezier(.34,1.56,.64,1);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --dur-fast:180ms;
+  --dur-base:320ms;
+  --dur-slow:520ms;
+  --dur-shade:600ms;
+  --dur-screen:550ms;
+  --radius-card:28px;
+  --radius-icon:20px;
+  --radius-pill:9999px;
+  --accent:#1E6BFF;
+  --accent-rgb:30,107,255;
+  --accent-glow:rgba(30,107,255,.35);
+  --cc-accent:#1E6BFF;
+  --glass-bg:rgba(255,255,255,.10);
+  --glass-bg-strong:rgba(255,255,255,.16);
+  --glass-border:rgba(255,255,255,.14);
+  --glass-inset:rgba(255,255,255,.18);
+  --text-primary:#f2f4f8;
+  --text-secondary:rgba(242,244,248,.66);
+  --text-tertiary:rgba(242,244,248,.42);
+  --shadow-soft:rgba(0,0,0,.35);
+  --shadow-strong:rgba(0,0,0,.60);
+  --scrim-bg:rgba(12,15,22,.42);
+  --scrim-blur:blur(40px) saturate(190%);
+  --outer-bg:#0a0e1a;
+}
+body.light{
+  --glass-bg:rgba(255,255,255,.45);
+  --glass-bg-strong:rgba(255,255,255,.62);
+  --glass-border:rgba(255,255,255,.65);
+  --glass-inset:rgba(255,255,255,.75);
+  --text-primary:#1a1d22;
+  --text-secondary:rgba(26,29,34,.62);
+  --text-tertiary:rgba(26,29,34,.42);
+  --shadow-soft:rgba(0,0,0,.12);
+  --shadow-strong:rgba(0,0,0,.20);
+  --scrim-bg:rgba(240,242,248,.30);
+  --outer-bg:#e8ecf3;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+html,body{
+  width:100%;height:100%;overflow:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  color:var(--text-primary);user-select:none;-webkit-user-select:none;
+  text-rendering:optimizeSpeed;-webkit-font-smoothing:antialiased;
+  background:var(--outer-bg);
+}
+button,input{font-family:inherit}
+button{cursor:pointer;border:none;background:none;color:inherit}
+
+/* ============================================================
+   APP ROOT
+   ============================================================ */
+#app{
+  position:relative;width:100vw;height:100vh;height:100dvh;
+  overflow:hidden;isolation:isolate;background:var(--outer-bg);
+}
+
+/* WALLPAPER */
+.wallpaper{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.wallpaper-sky{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,#1e3a5f 0%,#2d5a8c 30%,#6b8bb5 60%,#e8b89a 85%,#d4a58c 100%);
+  transition:background var(--dur-slow) var(--ease-spring);
+}
+body.light .wallpaper-sky{
+  background:linear-gradient(180deg,#4a7ab5 0%,#6b9ad4 25%,#a8c8e8 55%,#f5d5b8 85%,#e8c4a8 100%);
+}
+.wallpaper.rain .wallpaper-sky{
+  background:linear-gradient(180deg,#141820 0%,#1c2230 30%,#2a3444 60%,#3a4658 85%,#4a5668 100%);
+}
+#rainCanvas{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity var(--dur-slow)}
+.wallpaper.rain #rainCanvas{opacity:1}
+.wallpaper-mountains{position:absolute;bottom:0;left:0;right:0;height:55%;z-index:3}
+.wallpaper-mountains svg{width:100%;height:100%;display:block}
+.foreground-mountains{position:absolute;left:0;right:0;bottom:0;height:38%;z-index:40;pointer-events:none;will-change:transform}
+.foreground-mountains svg{width:100%;height:100%;display:block}
+
+/* SCREENS */
+.screens-container{position:absolute;inset:0;z-index:10}
+.screen{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  transition:transform var(--dur-screen) var(--ease-spring),opacity var(--dur-slow) var(--ease-spring);
+  will-change:transform,opacity;transform:translateZ(0);
+}
+.screen.hidden-below{transform:translate3d(0,100%,0);opacity:0;pointer-events:none}
+.screen.hidden-above{transform:translate3d(0,-100%,0);opacity:0;pointer-events:none}
+
+/* ============================================================
+   LOCK SCREEN
+   ============================================================ */
+#lockScreen{z-index:30;padding:max(60px,env(safe-area-inset-top)) 24px max(40px,env(safe-area-inset-bottom));justify-content:space-between;background:transparent}
+.lock-top-bar{display:flex;justify-content:space-between;align-items:center;padding:0 4px;color:#fff;font-size:13px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.35);flex-shrink:0}
+.lock-top-bar .status-right{display:flex;gap:6px;align-items:center}
+.lock-top-bar svg{width:18px;height:18px;color:rgba(255,255,255,.85);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lock-clock{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:4vh;color:#fff;position:relative;z-index:20}
+.lock-clock-time{font-size:clamp(84px,22vw,132px);font-weight:200;letter-spacing:-4px;line-height:.92;text-shadow:0 4px 40px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.2);font-variant-numeric:tabular-nums}
+.lock-clock-date{font-size:clamp(14px,3.6vw,16px);opacity:.86;margin-top:12px;letter-spacing:.3px;text-shadow:0 1px 4px rgba(0,0,0,.35)}
+.lock-weather-widget{
+  position:relative;z-index:35;margin:24px auto 0;max-width:360px;width:100%;
+  padding:16px 18px;border-radius:var(--radius-card);
+  background:rgba(255,255,255,.16);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 8px 24px rgba(0,0,0,.20);
+  display:flex;align-items:center;gap:12px;color:#fff;
+}
+.lock-weather-widget .w-icon{width:32px;height:32px;display:grid;place-items:center;flex-shrink:0;color:#ffd76a}
+.lock-weather-widget .w-icon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lock-weather-widget .w-info{flex:1;min-width:0}
+.lock-weather-widget .w-temp{font-size:24px;font-weight:300;letter-spacing:-.5px;line-height:1.1}
+.lock-weather-widget .w-desc{font-size:12px;opacity:.78;margin-top:2px}
+.lock-bottom{display:flex;justify-content:space-between;align-items:center;max-width:360px;width:100%;margin:0 auto;padding:0 8px;position:relative;z-index:45;flex-shrink:0}
+.lock-shortcut{
+  width:60px;height:60px;border-radius:50%;
+  background:rgba(255,255,255,.20);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+  border:1px solid rgba(255,255,255,.30);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 6px 20px rgba(0,0,0,.25);
+  display:grid;place-items:center;color:#fff;
+  transition:transform var(--dur-base) var(--ease-bounce),background var(--dur-base) var(--ease-spring);
+  will-change:transform;
+}
+.lock-shortcut svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.lock-shortcut:active{transform:scale(.86);background:rgba(255,255,255,.32)}
+.lock-shortcut.active{background:var(--accent);border-color:rgba(255,255,255,.45);box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 0 24px var(--accent-glow),0 6px 20px rgba(0,0,0,.25)}
+.lock-hint{font-size:12px;color:rgba(255,255,255,.78);letter-spacing:.4px;text-align:center;text-shadow:0 1px 4px rgba(0,0,0,.35);animation:lockHintPulse 2.5s ease-in-out infinite;flex:1;padding:0 8px;pointer-events:none}
+@keyframes lockHintPulse{0%,100%{opacity:.55;transform:translateY(0)}50%{opacity:.95;transform:translateY(-4px)}}
+.lock-swipe-zone{position:absolute;left:0;right:0;bottom:0;height:160px;z-index:50;pointer-events:auto}
+
+/* ============================================================
+   HOME SCREEN
+   ============================================================ */
+#homeScreen{padding:max(56px,env(safe-area-inset-top)) 16px max(100px,env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;z-index:20;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#homeScreen::-webkit-scrollbar{display:none}
+.home-status-bar{display:flex;justify-content:space-between;align-items:center;padding:0 4px;margin-bottom:16px;color:#fff;font-size:13px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.4);flex-shrink:0}
+body.light .home-status-bar{color:var(--text-primary);text-shadow:none}
+.home-widget-row{display:flex;gap:12px;margin-bottom:20px;flex-shrink:0}
+.home-clock-widget{flex:1;padding:16px 18px;border-radius:var(--radius-card);background:var(--glass-bg);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--glass-border);box-shadow:inset 0 1px 1px var(--glass-inset),0 8px 24px var(--shadow-soft);color:var(--text-primary);display:flex;flex-direction:column;justify-content:center}
+.home-clock-widget .hc-time{font-size:32px;font-weight:200;letter-spacing:-1.5px;line-height:1;font-variant-numeric:tabular-nums}
+.home-clock-widget .hc-date{font-size:12px;opacity:.6;margin-top:4px}
+.home-weather-widget{width:110px;padding:16px 14px;border-radius:var(--radius-card);background:var(--glass-bg);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--glass-border);box-shadow:inset 0 1px 1px var(--glass-inset),0 8px 24px var(--shadow-soft);color:var(--text-primary);display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.home-weather-widget .w-icon{width:28px;height:28px;display:grid;place-items:center;color:#ffd76a}
+.home-weather-widget .w-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.home-weather-widget .w-temp{font-size:22px;font-weight:300;letter-spacing:-.5px;line-height:1}
+.home-weather-widget .w-city{font-size:11px;opacity:.6}
+.home-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 8px;margin-bottom:16px;align-items:start}
+.app-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:none;background:transparent;transition:transform var(--dur-base) var(--ease-bounce);will-change:transform}
+.app-item:active{transform:scale(.88)}
+.app-icon{width:58px;height:58px;border-radius:var(--radius-icon);display:grid;place-items:center;position:relative;overflow:hidden;box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 6px 18px var(--shadow-soft);color:#fff}
+.app-icon::after{content:'';position:absolute;top:0;left:0;right:0;height:45%;background:linear-gradient(180deg,rgba(255,255,255,.35),transparent);border-radius:var(--radius-icon) var(--radius-icon) 40% 40%;pointer-events:none}
+.app-icon svg{width:30px;height:30px;position:relative;z-index:1;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.2))}
+.app-label{font-size:11px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.45);text-align:center;max-width:72px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:500;line-height:1.2}
+body.light .app-label{color:var(--text-primary);text-shadow:none}
+.large-folder{grid-column:span 2;grid-row:span 2;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-radius:var(--radius-card);background:var(--glass-bg);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--glass-border);box-shadow:inset 0 1px 1px var(--glass-inset),0 8px 24px var(--shadow-soft);transition:transform var(--dur-base) var(--ease-spring);align-content:start}
+.large-folder:active{transform:scale(.96)}
+.folder-app{display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform var(--dur-base) var(--ease-bounce);padding:0;border:none;background:transparent}
+.folder-app:active{transform:scale(.86)}
+.folder-icon{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;position:relative;overflow:hidden;box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 4px 12px var(--shadow-soft);color:#fff}
+.folder-icon::after{content:'';position:absolute;top:0;left:0;right:0;height:45%;background:linear-gradient(180deg,rgba(255,255,255,.35),transparent);border-radius:15px 15px 40% 40%;pointer-events:none}
+.folder-icon svg{width:24px;height:24px;position:relative;z-index:1;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.2))}
+.folder-label{font-size:9.5px;color:var(--text-primary);text-align:center;max-width:58px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:500;line-height:1.2}
+.floating-nav{
+  position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  width:calc(100% - 48px);max-width:340px;padding:10px 14px;border-radius:var(--radius-pill);
+  background:var(--glass-bg-strong);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);
+  border:1px solid var(--glass-border);
+  box-shadow:inset 0 1px 1px var(--glass-inset),0 10px 30px var(--shadow-strong);
+  display:flex;justify-content:space-around;align-items:center;z-index:60;will-change:transform;
+}
+.nav-icon{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;transition:transform var(--dur-base) var(--ease-bounce),background var(--dur-base) var(--ease-spring);color:var(--text-primary)}
+.nav-icon:active{transform:scale(.86);background:rgba(127,127,127,.12)}
+.nav-icon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ============================================================
+   FLUID CLOUD
+   ============================================================ */
+.fluid-island{
+  position:absolute;top:calc(env(safe-area-inset-top,12px) + 4px);left:50%;transform:translateX(-50%);
+  width:112px;height:32px;border-radius:var(--radius-pill);background:#000;z-index:200;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  transition:width var(--dur-slow) var(--ease-spring),height var(--dur-slow) var(--ease-spring),border-radius var(--dur-slow) var(--ease-spring),background var(--dur-base) var(--ease-spring),box-shadow var(--dur-slow) var(--ease-spring);
+  box-shadow:0 2px 8px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.06);
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+}
+.fluid-island.expanded{
+  width:calc(100% - 28px);max-width:360px;height:88px;border-radius:30px;
+  background:rgba(18,20,26,.92);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);
+  border:1px solid rgba(255,255,255,.10);
+  box-shadow:0 8px 32px rgba(0,0,0,.55),inset 0 1px 1px rgba(255,255,255,.10);
+}
+.island-collapsed{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4px;transition:opacity var(--dur-fast) var(--ease-spring)}
+.fluid-island.expanded .island-collapsed{opacity:0;pointer-events:none}
+.eq-bar{width:3px;height:8px;background:var(--accent);border-radius:2px;animation:eqPulse 1s ease-in-out infinite;will-change:height,opacity}
+.eq-bar:nth-child(1){animation-delay:0s}.eq-bar:nth-child(2){animation-delay:.12s}.eq-bar:nth-child(3){animation-delay:.24s}.eq-bar:nth-child(4){animation-delay:.36s}
+@keyframes eqPulse{0%,100%{height:5px;opacity:.7}50%{height:15px;opacity:1}}
+.island-expanded{position:absolute;inset:0;padding:12px 16px;display:flex;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:opacity var(--dur-base) var(--ease-spring);color:#fff}
+.fluid-island.expanded .island-expanded{opacity:1;pointer-events:auto;transition-delay:120ms}
+.island-cover{width:56px;height:56px;border-radius:16px;flex-shrink:0;display:grid;place-items:center;background:linear-gradient(135deg,#ff6b6b,#8a4fff,#4ecdc4);box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 4px 12px rgba(0,0,0,.35);color:#fff}
+.island-cover svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.island-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.island-title{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.island-artist{font-size:11px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.island-progress{height:3px;border-radius:99px;background:rgba(255,255,255,.15);margin-top:6px;overflow:hidden;position:relative}
+.island-progress i{display:block;height:100%;width:0%;background:var(--accent);border-radius:99px;box-shadow:0 0 8px var(--accent);transition:width 400ms linear}
+.island-controls{display:flex;gap:6px;flex-shrink:0}
+.island-ctrl{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.10);color:#fff;display:grid;place-items:center;transition:transform var(--dur-fast) var(--ease-bounce),background var(--dur-fast) var(--ease-spring)}
+.island-ctrl svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.island-ctrl:active{transform:scale(.86);background:rgba(255,255,255,.20)}
+
+/* ============================================================
+   CONTROL CENTER
+   ============================================================ */
+.cc-module{position:absolute;inset:0;z-index:400;pointer-events:none;opacity:0;transition:opacity var(--dur-base) var(--ease-spring)}
+.cc-module.open{pointer-events:auto;opacity:1}
+.cc-scrim{position:absolute;inset:0;background:var(--scrim-bg);backdrop-filter:var(--scrim-blur);-webkit-backdrop-filter:var(--scrim-blur);opacity:0;transition:opacity var(--dur-slow) var(--ease-spring)}
+.cc-module.open .cc-scrim{opacity:1}
+.cc-shade{position:absolute;inset:0;display:flex;flex-direction:column;transform:translate3d(0,-102%,0);transition:transform var(--dur-shade) var(--ease-spring);overflow:hidden}
+.cc-module.open .cc-shade{transform:translate3d(0,0,0)}
+.cc-split{flex:1;display:flex;position:relative}
+.cc-panel{position:absolute;inset:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:max(56px,env(safe-area-inset-top)) 16px max(40px,env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;overscroll-behavior:contain;transition:transform var(--dur-slow) var(--ease-spring),opacity var(--dur-base) var(--ease-spring)}
+.cc-panel::-webkit-scrollbar{display:none}
+.cc-panel-controls{transform:translate3d(0,0,0);opacity:1}
+.cc-panel-notifs{transform:translate3d(100%,0,0);opacity:0}
+.cc-split.show-notifs .cc-panel-controls{transform:translate3d(-100%,0,0);opacity:0}
+.cc-split.show-notifs .cc-panel-notifs{transform:translate3d(0,0,0);opacity:1}
+.cc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding:0 4px;color:var(--text-primary);gap:8px}
+.cc-header-left{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
+.cc-time{font-size:30px;font-weight:300;letter-spacing:-.8px;line-height:1;font-variant-numeric:tabular-nums}
+.cc-date{font-size:12px;color:var(--text-secondary);letter-spacing:.2px}
+.cc-battery{padding:3px 10px;border-radius:var(--radius-pill);font-size:11px;font-weight:600;background:rgba(255,255,255,.14);border:1px solid var(--glass-border);box-shadow:inset 0 1px 1px var(--glass-inset);color:var(--text-primary)}
+.cc-header-right{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.cc-icon-btn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.12);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--glass-border);box-shadow:inset 0 1px 1px var(--glass-inset),0 4px 12px var(--shadow-soft);display:grid;place-items:center;color:var(--text-primary);transition:transform var(--dur-base) var(--ease-bounce),background var(--dur-base) var(--ease-spring);flex-shrink:0}
+.cc-icon-btn:active{transform:scale(.90);background:rgba(255,255,255,.20)}
+.cc-icon-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cc-icon-btn-text{width:auto;padding:0 14px;border-radius:var(--radius-pill);font-size:12px;font-weight:600}
+.cc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cc-span-2{grid-column:span 2}
+.cc-span-4{grid-column:span 4}
+.cc-capsule{display:flex;align-items:center;gap:10px;padding:12px 14px;height:68px;border-radius:26px;background:rgba(255,255,255,.14);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--glass-border);box-shadow:inset 0 1px 1px var(--glass-inset),0 6px 20px var(--shadow-soft);color:var(--text-primary);transition:background var(--dur-base) var(--ease-spring),box-shadow var(--dur-base) var(--ease-spring),transform var(--dur-fast) var(--ease-bounce)}
+.cc-capsule:active{transform:scale(.96)}
+.cc-capsule.active{background:var(--cc-accent);color:#fff;border-color:rgba(255,255,255,.35);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 4px 18px var(--accent-glow),0 6px 20px var(--shadow-soft)}
+.cc-cap-icon{width:40px;height:40px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex-shrink:0}
+.cc-capsule.active .cc-cap-icon{background:rgba(255,255,255,.24)}
+.cc-cap-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cc-cap-text{flex:1;min-width:0}
+.cc-cap-title{font-size:13px;font-weight:600;line-height:1.2}
+.cc-cap-sub{font-size:10.5px;opacity:.65;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-cap-arrow{color:inherit;font-size:20px;opacity:.75;padding:4px 8px;line-height:1;transition:transform var(--dur-base) var(--ease-bounce)}
+.cc-cap-arrow:active{transform:scale(.86)}
+.cc-media{position:relative;border-radius:28px;overflow:hidden;height:152px;background:rgba(255,255,255,.14);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--glass-border);box-shadow:inset 0 1px 1px var(--glass-inset),0 8px 24px var(--shadow-soft);display:flex;align-items:center;color:#fff;transition:transform var(--dur-fast) var(--ease-bounce)}
+.cc-media:active{transform:scale(.98)}
+.cc-media-bg{position:absolute;inset:0;background:linear-gradient(135deg,#ff6b6b 0%,#8a4fff 50%,#4ecdc4 100%);filter:blur(18px) saturate(140%);opacity:.85;transform:scale(1.1);z-index:0}
+.cc-media-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.45))}
+.cc-media-content{position:relative;z-index:1;padding:16px 18px;width:100%;display:flex;flex-direction:column;gap:4px}
+.cc-media-title{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-media-artist{font-size:11.5px;opacity:.75}
+.cc-media-progress{height:4px;border-radius:99px;background:rgba(255,255,255,.20);margin-top:8px;overflow:hidden}
+.cc-media-progress i{display:block;height:100%;width:0%;background:#fff;border-radius:99px;box-shadow:0 0 10px rgba(255,255,255,.85);transition:width 400ms linear}
+.cc-media-controls{display:flex;justify-content:space-around;align-items:center;margin-top:8px}
+.cc-media-btn{color:#fff;padding:4px 10px;border-radius:8px;transition:transform var(--dur-fast) var(--ease-bounce),background var(--dur-fast) var(--ease-spring);display:grid;place-items:center}
+.cc-media-btn svg{width:20px;height:20px;fill:currentColor;stroke:none}
+.cc-media-btn:active{transform:scale(.86);background:rgba(255,255,255,.14)}
+.cc-media-play svg{width:24px;height:24px}
+.cc-sliders{display:flex;gap:12px;height:152px}
+.cc-slider{flex:1;display:flex;flex-direction:column;align-items:center;padding:12px 10px;border-radius:26px;background:rgba(255,255,255,.14);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--glass-border);box-shadow:inset 0 1px 1px var(--glass-inset),0 6px 20px var(--shadow-soft);color:var(--text-primary)}
+.cc-slider-track{flex:1;width:26px;border-radius:99px;background:rgba(255,255,255,.10);border:1px solid var(--glass-border);position:relative;overflow:hidden;min-height:80px;touch-action:none}
+.cc-slider-fill{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,#78b4ff,var(--cc-accent));border-radius:99px;box-shadow:0 0 16px var(--accent-glow);transition:height 120ms linear}
+.cc-slider-fill::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:rgba(255,255,255,.70);border-radius:99px}
+.cc-slider-icon{width:20px;height:20px;margin-top:8px;display:grid;place-items:center;color:var(--text-secondary)}
+.cc-slider-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cc-tiles-wrap{position:relative;overflow:hidden}
+.cc-tiles-pages{display:flex;transition:transform var(--dur-slow) var(--ease-spring);touch-action:pan-y}
+.cc-tiles-page{min-width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:2px 0}
+.cc-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0;color:var(--text-primary);position:relative;transition:transform var(--dur-fast) var(--ease-bounce)}
+.cc-tile:active{transform:scale(.92)}
+.cc-tile-btn{width:100%;aspect-ratio:1/1;border-radius:50%;background:rgba(255,255,255,.16);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--glass-border);box-shadow:inset 0 1px 1px var(--glass-inset),0 6px 20px var(--shadow-soft);display:grid;place-items:center;color:var(--text-primary);transition:background var(--dur-base) var(--ease-spring),box-shadow var(--dur-base) var(--ease-spring)}
+.cc-tile-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cc-tile.active .cc-tile-btn{background:var(--cc-accent);color:#fff;border-color:rgba(255,255,255,.35);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 4px 18px var(--accent-glow),0 6px 20px var(--shadow-soft)}
+.cc-tile-label{font-size:11px;font-weight:500;text-align:center;line-height:1.15;padding:0 2px;color:var(--text-secondary)}
+.cc-tile.active .cc-tile-label{color:var(--text-primary)}
+.cc-pager-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.cc-pager-dots .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.30);transition:width var(--dur-base) var(--ease-spring),background var(--dur-base) var(--ease-spring)}
+.cc-pager-dots .dot.active{width:18px;border-radius:99px;background:var(--cc-accent);box-shadow:0 0 8px var(--accent-glow)}
+
+/* NOTIFICATIONS */
+.cc-notif-list{display:flex;flex-direction:column;gap:12px;padding-bottom:20px;flex:1}
+.cc-notif{position:relative;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:24px;background:rgba(255,255,255,.14);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--glass-border);box-shadow:inset 0 1px 1px var(--glass-inset),0 6px 20px var(--shadow-soft);color:var(--text-primary);touch-action:pan-y;will-change:transform,opacity}
+.cc-notif-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex-shrink:0;color:#fff;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 4px 12px var(--shadow-soft)}
+.cc-notif-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cc-notif-body{flex:1;min-width:0}
+.cc-notif-title{font-size:13.5px;font-weight:600;color:var(--text-primary);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-notif-text{font-size:12px;color:var(--text-secondary);opacity:.85;margin-top:3px;line-height:1.4}
+.cc-notif-time{font-size:10.5px;color:var(--text-tertiary);margin-top:5px;opacity:.7}
+.cc-notif-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 24px;flex:1;color:var(--text-tertiary);gap:12px}
+
+/* POPUP */
+.cc-popup{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;z-index:500;background:rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity var(--dur-base) var(--ease-spring)}
+.cc-popup.open{display:flex;opacity:1}
+.cc-popup-card{width:100%;max-width:340px;padding:20px;border-radius:32px;background:rgba(20,24,32,.78);backdrop-filter:blur(45px) saturate(190%);-webkit-backdrop-filter:blur(45px) saturate(190%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 1px rgba(255,255,255,.22),0 20px 60px rgba(0,0,0,.55);color:#f2f4f8;transform:scale(.86);opacity:0;transition:transform var(--dur-slow) var(--ease-bounce),opacity var(--dur-base) var(--ease-spring);max-height:80vh;display:flex;flex-direction:column}
+.cc-popup.open .cc-popup-card{transform:scale(1);opacity:1}
+.cc-popup-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-shrink:0}
+.cc-popup-title{font-size:16px;font-weight:600}
+.cc-popup-close{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.10);color:#f2f4f8;font-size:14px;display:grid;place-items:center;transition:transform var(--dur-fast) var(--ease-bounce),background var(--dur-fast) var(--ease-spring)}
+.cc-popup-close:active{transform:scale(.86);background:rgba(255,255,255,.20)}
+.cc-popup-body{display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex:1}
+.cc-popup-item{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.10);display:flex;align-items:center;gap:12px;transition:background var(--dur-base) var(--ease-spring),border-color var(--dur-base) var(--ease-spring),transform var(--dur-fast) var(--ease-bounce)}
+.cc-popup-item:active{transform:scale(.97);background:rgba(255,255,255,.14)}
+.cc-popup-item.active{background:rgba(30,107,255,.24);border-color:rgba(30,107,255,.45)}
+.cc-popup-item-icon{width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.10);display:grid;place-items:center;flex-shrink:0;color:#f2f4f8}
+.cc-popup-item-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cc-popup-item-text{flex:1;min-width:0}
+.cc-popup-item-title{font-size:13px;font-weight:600}
+.cc-popup-item-sub{font-size:10.5px;opacity:.6;margin-top:2px}
+.cc-popup-done{margin-top:10px;padding:12px;border-radius:16px;background:var(--accent);color:#fff;font-size:13px;font-weight:600;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 4px 16px var(--accent-glow);transition:transform var(--dur-fast) var(--ease-bounce)}
+.cc-popup-done:active{transform:scale(.95)}
+
+/* POWER MENU */
+.cc-power{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.80);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:600;opacity:0;transition:opacity var(--dur-base) var(--ease-spring)}
+.cc-power.open{display:flex;opacity:1}
+.cc-power-slider{display:flex;flex-direction:column;align-items:center;transform:scale(.92);transition:transform var(--dur-slow) var(--ease-bounce)}
+.cc-power.open .cc-power-slider{transform:scale(1)}
+.cc-power-track{width:80px;height:280px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);position:relative;box-shadow:inset 0 1px 1px rgba(255,255,255,.22),0 12px 40px rgba(0,0,0,.45);touch-action:none}
+.cc-power-knob{position:absolute;left:50%;top:50%;width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#3d8bff,#1E6BFF);transform:translate(-50%,-50%);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 0 24px var(--accent-glow),0 6px 20px rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;transition:transform var(--dur-fast) var(--ease-bounce)}
+.cc-power-knob:active{transform:translate(-50%,-50%) scale(1.05)}
+.cc-power-knob svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cc-power-label{position:absolute;left:50%;transform:translateX(-50%);font-size:11px;font-weight:600;letter-spacing:.5px;color:rgba(255,255,255,.75);text-transform:uppercase;white-space:nowrap}
+.cc-power-label.top{top:-26px}
+.cc-power-label.bottom{bottom:-26px}
+
+/* MODALS */
+.app-modal{position:absolute;inset:0;z-index:300;background:rgba(0,0,0,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity var(--dur-base)}
+.app-modal.open{display:flex;opacity:1}
+.app-modal-root{width:100%;max-width:300px;transform:scale(.7);opacity:0;transition:transform var(--dur-slow) var(--ease-bounce),opacity var(--dur-base)}
+.app-modal.open .app-modal-root{transform:scale(1);opacity:1}
+.app-modal-inner{padding:28px 24px;border-radius:32px;background:var(--glass-bg-strong);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:1px solid var(--glass-border);box-shadow:inset 0 1px 1px var(--glass-inset),0 20px 60px var(--shadow-strong);text-align:center;color:var(--text-primary)}
+.app-modal-icon{width:72px;height:72px;border-radius:24px;margin:0 auto 16px;display:grid;place-items:center;box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 8px 20px var(--shadow-soft);color:#fff}
+.app-modal-icon svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.app-modal-title{font-size:18px;font-weight:600;margin-bottom:6px}
+.app-modal-sub{font-size:12.5px;opacity:.55;margin-bottom:20px}
+.app-modal-close{width:100%;padding:12px;border-radius:16px;border:1px solid var(--glass-border);background:var(--glass-bg);color:var(--text-primary);font-size:13px;font-weight:600;transition:transform var(--dur-base) var(--ease-bounce)}
+.app-modal-close:active{transform:scale(.94)}
+
+/* FLASHLIGHT / FLASH */
+.flashlight-beam{position:absolute;top:0;left:50%;transform:translateX(-50%);width:140px;height:100%;background:linear-gradient(180deg,rgba(255,255,200,.45) 0%,rgba(255,255,200,.20) 25%,transparent 55%);filter:blur(18px);pointer-events:none;z-index:350;opacity:0;transition:opacity var(--dur-base)}
+.flashlight-beam.on{opacity:1}
+.screen-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:900;transition:opacity 150ms}
+.screen-flash.on{opacity:1;transition:none}
+
+/* ============================================================
+   SETTINGS APP
+   ============================================================ */
+.cos-settings-root{position:absolute;inset:0;display:flex;flex-direction:column;background:transparent;color:var(--text-primary);overflow:hidden}
+.cos-settings-scroll{flex:1;overflow-y:auto;padding:54px 18px 90px;-webkit-overflow-scrolling:touch}
+.cos-settings-scroll::-webkit-scrollbar{display:none}
+.cos-header{font-size:34px;font-weight:700;letter-spacing:-.8px;margin-bottom:14px;padding:0 4px}
+.cos-search{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:var(--radius-pill);background:var(--glass-bg);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--glass-border);box-shadow:inset 0 1px 1px var(--glass-inset),0 6px 18px var(--shadow-soft);margin-bottom:16px}
+.cos-search svg{width:18px;height:18px;flex-shrink:0;fill:none;stroke:var(--text-tertiary);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cos-search input{flex:1;border:none;outline:none;background:transparent;color:var(--text-primary);font-size:14px}
+.cos-search input::placeholder{color:var(--text-tertiary)}
+.cos-card{background:var(--glass-bg);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--glass-border);border-radius:var(--radius-card);box-shadow:inset 0 1px 1px var(--glass-inset),0 8px 24px var(--shadow-soft);margin-bottom:14px;overflow:hidden}
+.cos-account{display:flex;align-items:center;gap:14px;padding:16px}
+.cos-avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#3d8bff,#8e5cff);display:grid;place-items:center;color:#fff;font-size:20px;font-weight:700;flex-shrink:0;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 4px 14px rgba(61,139,255,.40)}
+.cos-account-info{flex:1;min-width:0}
+.cos-account-name{font-size:16px;font-weight:600}
+.cos-account-sub{font-size:12px;color:var(--text-secondary);margin-top:2px}
+.cos-group-title{font-size:12px;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.6px;padding:4px 8px 8px}
+.cos-list-item{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--glass-border);transition:background var(--dur-fast) var(--ease-spring);cursor:pointer}
+.cos-list-item:last-child{border-bottom:none}
+.cos-list-item:active{background:rgba(127,127,127,.06)}
+.cos-list-item.hidden{display:none}
+.cos-list-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex-shrink:0;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 2px 8px var(--shadow-soft)}
+.cos-list-icon svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cos-list-text{flex:1;min-width:0}
+.cos-list-title{font-size:14px;font-weight:500}
+.cos-list-sub{font-size:11.5px;color:var(--text-secondary);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cos-list-arrow{width:16px;height:16px;fill:none;stroke:var(--text-tertiary);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.cos-switch{width:44px;height:26px;border-radius:var(--radius-pill);background:rgba(120,120,128,.30);position:relative;flex-shrink:0;transition:background var(--dur-base) var(--ease-spring),box-shadow var(--dur-base) var(--ease-spring)}
+.cos-switch::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.30);transition:transform var(--dur-base) var(--ease-bounce)}
+.cos-switch.on{background:var(--accent);box-shadow:0 0 12px var(--accent-glow)}
+.cos-switch.on::after{transform:translateX(18px)}
+.cos-accent-panel{display:flex;flex-direction:column;gap:12px;padding:0 16px;max-height:0;overflow:hidden;opacity:0;transition:max-height var(--dur-slow) var(--ease-spring),opacity var(--dur-base) var(--ease-spring),padding var(--dur-slow) var(--ease-spring);border-radius:var(--radius-card)}
+.cos-accent-panel.open{max-height:160px;opacity:1;padding:14px 16px;margin-bottom:14px;background:var(--glass-bg);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--glass-border);box-shadow:inset 0 1px 1px var(--glass-inset),0 8px 24px var(--shadow-soft)}
+.cos-accent-label{font-size:12px;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.5px}
+.cos-accent-swatches{display:flex;flex-wrap:wrap;gap:12px;padding:4px 0}
+.cos-accent-swatch{width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.25);transition:transform var(--dur-base) var(--ease-bounce),border-color var(--dur-base),box-shadow var(--dur-base)}
+.cos-accent-swatch:active{transform:scale(.86)}
+.cos-accent-swatch.active{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.5),0 0 12px rgba(255,255,255,.55);transform:scale(1.05)}
+.cos-about-back{display:flex;align-items:center;gap:6px;padding:8px 12px 8px 4px;color:var(--accent);font-size:15px;font-weight:500;margin-bottom:8px;align-self:flex-start}
+.cos-about-back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cos-about-hero{padding:24px 20px;text-align:center}
+.cos-about-device{font-size:24px;font-weight:700;letter-spacing:-.6px}
+.cos-about-os{font-size:13px;color:var(--text-secondary);margin-top:6px}
+
+/* CAMERA */
+.cos-camera-root{position:absolute;inset:0;display:flex;flex-direction:column;background:#000;color:#fff;overflow:hidden}
+.cos-cam-viewfinder{position:relative;margin:56px 12px 0;border-radius:24px;overflow:hidden;background:#111;height:62%;transition:height var(--dur-slow) var(--ease-spring);box-shadow:inset 0 1px 1px rgba(255,255,255,.08),0 8px 32px rgba(0,0,0,.45)}
+.cos-cam-viewfinder[data-format="16:9"]{height:50%}
+.cos-cam-viewfinder[data-format="full"]{height:74%}
+.cos-cam-scene{position:absolute;inset:-20px;transition:transform var(--dur-base) var(--ease-spring)}
+.cos-cam-sky{position:absolute;inset:0;background:linear-gradient(180deg,#1e3a5f 0%,#2d5a8c 30%,#6b8bb5 55%,#e8b89a 80%,#d4a58c 100%)}
+.cos-cam-sun{position:absolute;top:55%;right:20%;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(255,220,150,.95) 0%,rgba(255,180,100,.65) 40%,rgba(255,140,80,0) 75%);filter:blur(2px);animation:camSunGlow 4s ease-in-out infinite}
+@keyframes camSunGlow{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+.cos-cam-mountains{position:absolute;left:-10%;right:-10%;bottom:0;background-repeat:no-repeat;background-size:100% 100%}
+.cos-cam-mountains-back{height:55%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cpath d='M0,180 L60,110 L110,150 L160,90 L220,140 L280,100 L340,145 L400,120 L400,300 L0,300 Z' fill='%232a4a6a'/%3E%3C/svg%3E");opacity:.95}
+.cos-cam-mountains-front{height:42%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cpath d='M0,240 L70,200 L130,225 L190,190 L250,220 L310,195 L370,225 L400,210 L400,300 L0,300 Z' fill='%230a1825'/%3E%3C/svg%3E")}
+.cos-cam-grid{position:absolute;inset:0;pointer-events:none;z-index:5}
+.cos-cam-grid-line{position:absolute;background:rgba(255,255,255,.25)}
+.cos-cam-grid-v1{left:33.333%;top:0;bottom:0;width:1px}
+.cos-cam-grid-v2{left:66.666%;top:0;bottom:0;width:1px}
+.cos-cam-grid-h1{top:33.333%;left:0;right:0;height:1px}
+.cos-cam-grid-h2{top:66.666%;left:0;right:0;height:1px}
+.cos-cam-focus{position:absolute;width:68px;height:68px;border:2px solid #ffcc00;border-radius:4px;transform:translate(-50%,-50%);pointer-events:none;z-index:6;box-shadow:0 0 12px rgba(255,204,0,.55),inset 0 0 8px rgba(255,204,0,.15);transition:left 260ms var(--ease-spring),top 260ms var(--ease-spring)}
+.cos-cam-topbar{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius-pill);background:rgba(20,22,28,.55);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 1px rgba(255,255,255,.20),0 4px 14px rgba(0,0,0,.45);z-index:20}
+.cos-cam-tool{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:14px;color:rgba(255,255,255,.70);font-size:11px;font-weight:600;transition:background var(--dur-fast),color var(--dur-fast),transform var(--dur-fast) var(--ease-bounce)}
+.cos-cam-tool:active{transform:scale(.92)}
+.cos-cam-tool[data-active="true"]{background:rgba(255,204,0,.18);color:#ffcc00}
+.cos-cam-tool svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cos-cam-zooms{position:absolute;top:74px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:var(--radius-pill);background:rgba(20,22,28,.50);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.10);box-shadow:inset 0 1px 1px rgba(255,255,255,.18),0 4px 14px rgba(0,0,0,.45);z-index:15}
+.cos-cam-zoom{padding:6px 12px;border-radius:var(--radius-pill);color:rgba(255,255,255,.70);font-size:12px;font-weight:600;transition:background var(--dur-base),color var(--dur-base),transform var(--dur-base) var(--ease-bounce)}
+.cos-cam-zoom:active{transform:scale(.88)}
+.cos-cam-zoom.active{background:#ffcc00;color:#1a1d22;box-shadow:0 0 12px rgba(255,204,0,.55)}
+.cos-cam-modes{position:absolute;left:0;right:0;bottom:168px;display:flex;gap:6px;padding:10px 16px;overflow-x:auto;scrollbar-width:none;justify-content:center;z-index:15}
+.cos-cam-modes::-webkit-scrollbar{display:none}
+.cos-cam-mode{padding:8px 16px;color:rgba(255,255,255,.65);font-size:12.5px;font-weight:600;position:relative;white-space:nowrap;transition:color var(--dur-base),transform var(--dur-base) var(--ease-bounce)}
+.cos-cam-mode:active{transform:scale(.92)}
+.cos-cam-mode.active{color:#ffcc00}
+.cos-cam-mode.active::after{content:'';position:absolute;left:50%;bottom:2px;width:4px;height:4px;border-radius:50%;background:#ffcc00;transform:translateX(-50%);box-shadow:0 0 6px rgba(255,204,0,.85)}
+.cos-cam-bottom{position:absolute;left:0;right:0;bottom:max(20px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;padding:0 28px;z-index:20}
+.cos-cam-thumb{width:54px;height:54px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);overflow:hidden;display:grid;place-items:center;transition:transform var(--dur-base) var(--ease-bounce),border-color var(--dur-base)}
+.cos-cam-thumb:active{transform:scale(.86)}
+.cos-cam-thumb.has-photo{border-color:rgba(255,204,0,.55);box-shadow:0 0 16px rgba(255,204,0,.45)}
+.cos-cam-thumb img{width:100%;height:100%;object-fit:cover}
+.cos-cam-shutter{width:82px;height:82px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;transition:transform var(--dur-fast) var(--ease-bounce)}
+.cos-cam-shutter-inner{width:64px;height:64px;border-radius:50%;background:#fff;transition:transform var(--dur-fast) var(--ease-bounce),background var(--dur-base)}
+.cos-cam-shutter:active{transform:scale(.92)}
+.cos-cam-shutter:active .cos-cam-shutter-inner{transform:scale(.86);background:#e0e0e0}
+.cos-cam-switch{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.12);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#fff;display:grid;place-items:center;transition:transform var(--dur-base) var(--ease-bounce)}
+.cos-cam-switch:active{transform:scale(.86)}
+.cos-cam-switch svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* CALCULATOR */
+.cos-calc-root{position:absolute;inset:0;display:flex;flex-direction:column;padding:40px 18px max(24px,env(safe-area-inset-bottom))}
+.cos-calc-display{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;padding:24px 8px 16px;min-height:140px;gap:6px}
+.cos-calc-expression{font-size:15px;color:var(--text-secondary);min-height:20px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cos-calc-result{font-size:72px;font-weight:200;letter-spacing:-2.5px;line-height:1;text-align:right;font-variant-numeric:tabular-nums;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cos-calc-history{display:flex;flex-direction:column;gap:4px;padding:0 8px 12px;max-height:84px;overflow:hidden}
+.cos-calc-history-item{font-size:12px;color:var(--text-tertiary);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+.cos-calc-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:12px 4px 0;flex-shrink:0}
+.cos-calc-btn{aspect-ratio:1/1;border-radius:50%;border:1px solid var(--glass-border);background:var(--glass-bg);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);color:var(--text-primary);font-size:28px;display:grid;place-items:center;transition:transform var(--dur-fast) var(--ease-bounce),background var(--dur-fast);box-shadow:inset 0 1px 1px var(--glass-inset),0 6px 20px var(--shadow-soft);font-variant-numeric:tabular-nums;padding:0}
+.cos-calc-btn:active{transform:scale(.90);background:var(--glass-bg-strong)}
+.cos-calc-btn-fn{background:rgba(255,255,255,.22);font-size:24px;font-weight:500}
+.cos-calc-btn-op{background:var(--accent);color:#fff;font-size:30px;border-color:transparent;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 6px 20px var(--accent-glow)}
+.cos-calc-btn-eq{background:linear-gradient(135deg,#ff9500,#ff6b00);color:#fff;border-color:transparent;font-size:32px;font-weight:500;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 6px 20px rgba(255,149,0,.45)}
+.cos-calc-btn-wide{grid-column:span 2;aspect-ratio:auto;border-radius:9999px;justify-content:flex-start;padding-left:30px}
+
+/* CLOCK */
+.cos-clock-root{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
+.cos-clock-scroll{flex:1;overflow-y:auto;padding:54px 18px 110px}
+.cos-clock-scroll::-webkit-scrollbar{display:none}
+.cos-clock-tab{display:none}
+.cos-clock-tab.active{display:block}
+.cos-floating-tabs{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:400px;padding:6px;border-radius:var(--radius-pill);background:var(--glass-bg-strong);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:1px solid var(--glass-border);box-shadow:inset 0 1px 1px var(--glass-inset),0 10px 30px var(--shadow-strong);display:flex;align-items:center;gap:4px;z-index:60}
+.cos-floating-tab{flex:1;padding:10px 4px;border-radius:var(--radius-pill);color:var(--text-secondary);font-size:11.5px;font-weight:600;transition:background var(--dur-base) var(--ease-spring),color var(--dur-base),transform var(--dur-fast) var(--ease-bounce);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cos-floating-tab:active{transform:scale(.94)}
+.cos-floating-tab.active{background:var(--accent);color:#fff;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 4px 14px var(--accent-glow)}
+.cos-alarm-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;margin-bottom:12px;transition:opacity var(--dur-base),transform var(--dur-base)}
+.cos-alarm-card.disabled{opacity:.55}
+.cos-alarm-time{font-size:34px;font-weight:200;letter-spacing:-1.5px;line-height:1;font-variant-numeric:tabular-nums}
+.cos-alarm-card.disabled .cos-alarm-time{color:var(--text-tertiary)}
+.cos-alarm-label{font-size:12px;color:var(--text-secondary);margin-top:4px}
+.cos-fab{position:fixed;right:24px;bottom:max(96px,calc(env(safe-area-inset-bottom) + 96px));width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 8px 24px var(--accent-glow),0 6px 20px var(--shadow-strong);transition:transform var(--dur-base) var(--ease-bounce);z-index:65}
+.cos-fab:active{transform:scale(.86)}
+.cos-fab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cos-world-header{text-align:center;padding:12px 0 24px}
+.cos-world-clock{font-size:clamp(56px,16vw,84px);font-weight:200;letter-spacing:-3px;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 4px 30px var(--accent-glow)}
+.cos-world-date{font-size:14px;color:var(--text-secondary);margin-top:10px}
+.cos-world-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;margin-bottom:10px}
+.cos-world-city-name{font-size:15px;font-weight:500}
+.cos-world-city-offset{font-size:11.5px;color:var(--text-tertiary);margin-top:2px}
+.cos-world-city-time{font-size:28px;font-weight:200;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.cos-stopwatch-wrap{display:flex;flex-direction:column;align-items:center;gap:24px;padding:20px 0}
+.cos-stopwatch-circle{width:240px;height:240px;border-radius:50%;background:var(--glass-bg);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--glass-border);box-shadow:inset 0 1px 1px var(--glass-inset),0 12px 40px var(--shadow-strong);display:grid;place-items:center;position:relative}
+.cos-stopwatch-time{font-family:'SF Mono',ui-monospace,Menlo,Consolas,monospace;font-size:44px;font-weight:200;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.cos-stopwatch-buttons{display:flex;gap:12px;justify-content:center;width:100%;max-width:320px}
+.cos-capsule-btn{flex:1;padding:14px 20px;border-radius:var(--radius-pill);border:1px solid var(--glass-border);background:var(--glass-bg);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);color:var(--text-primary);font-size:14px;font-weight:600;transition:transform var(--dur-base) var(--ease-bounce),background var(--dur-base);box-shadow:inset 0 1px 1px var(--glass-inset),0 4px 14px var(--shadow-soft)}
+.cos-capsule-btn:active{transform:scale(.94)}
+.cos-capsule-btn.accent{background:var(--accent);color:#fff;border-color:transparent;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 6px 18px var(--accent-glow)}
+.cos-stopwatch-laps{display:flex;flex-direction:column;gap:6px;width:100%;max-width:320px;margin-top:8px}
+.cos-stopwatch-lap{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-radius:14px;background:var(--glass-bg);border:1px solid var(--glass-border);font-size:13px;font-variant-numeric:tabular-nums}
+.cos-stopwatch-lap-num{color:var(--text-secondary);font-weight:500}
+.cos-stopwatch-lap-time{color:var(--text-primary);font-weight:500;font-family:'SF Mono',ui-monospace,Menlo,Consolas,monospace}
+
+/* PHONE */
+.cos-phone-root{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
+.cos-phone-scroll{flex:1;overflow-y:auto;padding:54px 18px 130px}
+.cos-phone-scroll::-webkit-scrollbar{display:none}
+.cos-phone-tab{display:none}
+.cos-phone-tab.active{display:block}
+.cos-call-item{display:flex;align-items:center;gap:12px;padding:14px 16px;margin-bottom:10px;transition:transform var(--dur-base) var(--ease-spring)}
+.cos-call-item:active{transform:scale(.98)}
+.cos-call-type{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:16px;font-weight:600;flex-shrink:0;background:rgba(52,199,89,.18);color:#34c759}
+.cos-call-type.missed{background:rgba(255,59,48,.18);color:#ff3b30}
+.cos-call-info{flex:1;min-width:0}
+.cos-call-name{font-size:14.5px;font-weight:500;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cos-call-name.missed{color:#ff3b30}
+.cos-call-meta{font-size:11.5px;color:var(--text-secondary);margin-top:3px}
+.cos-contact-item{display:flex;align-items:center;gap:12px;padding:12px 16px;margin-bottom:10px}
+.cos-contact-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3d8bff,#8e5cff);color:#fff;font-size:16px;font-weight:600;display:grid;place-items:center;flex-shrink:0;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 4px 14px rgba(61,139,255,.40)}
+.cos-contact-info{flex:1;min-width:0}
+.cos-contact-name{font-size:14.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cos-contact-phone{font-size:11.5px;color:var(--text-secondary);margin-top:2px;font-variant-numeric:tabular-nums}
+.cos-contact-call{width:34px;height:34px;border-radius:50%;background:rgba(52,199,89,.18);color:#34c759;display:grid;place-items:center;flex-shrink:0;transition:transform var(--dur-fast) var(--ease-bounce),background var(--dur-fast)}
+.cos-contact-call:active{transform:scale(.86);background:rgba(52,199,89,.30)}
+.cos-contact-call svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cos-dialer{position:absolute;left:0;right:0;bottom:0;padding:12px 18px max(20px,env(safe-area-inset-bottom));border-radius:32px 32px 0 0;background:rgba(20,22,28,.78);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);border-top:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 1px rgba(255,255,255,.20),0 -10px 40px rgba(0,0,0,.45);transform:translateY(100%);transition:transform var(--dur-slow) var(--ease-spring);z-index:70;display:flex;flex-direction:column;gap:12px;max-height:78vh;overflow:hidden}
+.cos-dialer.open{transform:translateY(0)}
+.cos-dialer-handle{width:40px;height:4px;border-radius:99px;background:rgba(255,255,255,.30);margin:0 auto;touch-action:none}
+.cos-dialer-display{display:flex;align-items:center;gap:8px;padding:4px 8px;min-height:44px}
+.cos-dialer-number{flex:1;font-size:28px;font-weight:300;letter-spacing:-.5px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:34px;display:flex;align-items:center;justify-content:center}
+.cos-dialer-backspace{width:40px;height:40px;border-radius:50%;color:var(--text-secondary);display:grid;place-items:center;transition:transform var(--dur-fast) var(--ease-bounce)}
+.cos-dialer-backspace:active{transform:scale(.86)}
+.cos-dialer-backspace svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cos-dialer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:4px 8px}
+.cos-dialer-key{aspect-ratio:1/1;border-radius:50%;background:rgba(255,255,255,.08);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);color:var(--text-primary);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0;transition:transform var(--dur-fast) var(--ease-bounce),background var(--dur-fast);box-shadow:inset 0 1px 1px rgba(255,255,255,.14),0 4px 14px rgba(0,0,0,.25)}
+.cos-dialer-key:active{transform:scale(.88);background:rgba(255,255,255,.18)}
+.cos-dialer-digit{font-size:26px;font-weight:300;line-height:1;letter-spacing:-.5px}
+.cos-dialer-letters{font-size:9px;font-weight:600;letter-spacing:1.2px;opacity:.55;margin-top:2px}
+.cos-dialer-call{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#34c759,#28a745);color:#fff;display:grid;place-items:center;margin:4px auto 0;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 8px 24px rgba(52,199,89,.55),0 6px 20px rgba(0,0,0,.35);transition:transform var(--dur-fast) var(--ease-bounce)}
+.cos-dialer-call:active{transform:scale(.88)}
+.cos-dialer-call svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cos-call-screen{position:absolute;inset:0;z-index:80;display:none;flex-direction:column;opacity:0;transition:opacity var(--dur-slow) var(--ease-spring)}
+.cos-call-screen.open{display:flex;opacity:1}
+.cos-call-bg{position:absolute;inset:0;background:linear-gradient(160deg,#1a2b4a 0%,#2d3a5c 40%,#4a3a6a 70%,#6a3a5c 100%);filter:blur(30px) saturate(140%);transform:scale(1.2);z-index:0}
+.cos-call-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.55))}
+.cos-call-content{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;padding:max(64px,env(safe-area-inset-top)) 24px max(40px,env(safe-area-inset-bottom));color:#fff}
+.cos-call-name{font-size:28px;font-weight:600;letter-spacing:-.5px;text-align:center;margin-top:40px;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.cos-call-number{font-size:14px;color:rgba(255,255,255,.65);margin-top:6px;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.cos-call-timer{font-size:22px;font-weight:200;letter-spacing:.5px;color:rgba(255,255,255,.85);margin-top:14px;font-variant-numeric:tabular-nums;font-family:'SF Mono',ui-monospace,Menlo,Consolas,monospace}
+.cos-call-controls{display:flex;gap:14px;margin-top:auto;margin-bottom:24px;width:100%;max-width:340px;justify-content:space-around}
+.cos-call-ctrl{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border-radius:20px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.10);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);color:#fff;font-size:11px;font-weight:500;transition:transform var(--dur-fast) var(--ease-bounce),background var(--dur-fast);flex:1;min-width:0}
+.cos-call-ctrl:active{transform:scale(.90)}
+.cos-call-ctrl.active{background:rgba(255,255,255,.30);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 0 20px rgba(255,255,255,.35)}
+.cos-call-ctrl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cos-call-ctrl span{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cos-call-hangup{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#ff3b30,#d70015);color:#fff;display:grid;place-items:center;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 8px 24px rgba(255,59,48,.55),0 6px 20px rgba(0,0,0,.35);transition:transform var(--dur-fast) var(--ease-bounce)}
+.cos-call-hangup:active{transform:scale(.88)}
+.cos-call-hangup svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* MANAGER */
+.cos-manager-root{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
+.cos-manager-scroll{flex:1;overflow-y:auto;padding:54px 18px 90px}
+.cos-manager-scroll::-webkit-scrollbar{display:none}
+.cos-mgr-ring-wrap{display:flex;flex-direction:column;align-items:center;padding:22px 0 8px;margin-bottom:20px}
+.cos-mgr-ring{position:relative;width:220px;height:220px;display:grid;place-items:center;border-radius:50%;background:var(--glass-bg);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--glass-border);box-shadow:inset 0 1px 1px var(--glass-inset),0 12px 40px var(--shadow-strong),0 0 0 4px rgba(255,255,255,.04);transition:background var(--dur-slow),box-shadow var(--dur-slow)}
+.cos-mgr-ring-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cos-mgr-ring-progress{transition:stroke-dashoffset 600ms var(--ease-spring)}
+.cos-mgr-ring-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding:20px;pointer-events:none}
+.cos-mgr-score{font-size:64px;font-weight:200;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 2px 12px rgba(61,139,255,.35);transition:color var(--dur-slow)}
+.cos-mgr-label{font-size:12px;color:var(--text-secondary);margin-top:6px;font-weight:500;line-height:1.3;max-width:150px}
+.cos-mgr-optimize-btn{margin-top:20px;padding:14px 32px;border-radius:var(--radius-pill);background:var(--accent);color:#fff;font-size:15px;font-weight:600;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 8px 24px var(--accent-glow),0 4px 14px var(--shadow-soft);transition:transform var(--dur-base) var(--ease-bounce),filter var(--dur-base)}
+.cos-mgr-optimize-btn:active{transform:scale(.92)}
+.cos-mgr-optimize-btn.done{background:linear-gradient(135deg,#00B87C,#34c759);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 8px 24px rgba(0,184,124,.55)}
+.cos-mgr-tools{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:8px 0}
+.cos-mgr-tool{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:16px;min-height:116px;transition:transform var(--dur-base) var(--ease-spring)}
+.cos-mgr-tool:active{transform:scale(.96)}
+.cos-mgr-tool-icon{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex-shrink:0;color:#fff;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 4px 12px var(--shadow-soft)}
+.cos-mgr-tool-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cos-mgr-tool-title{font-size:13px;font-weight:600;line-height:1.25;margin-bottom:4px}
+.cos-mgr-tool-sub{font-size:11.5px;color:var(--text-secondary);line-height:1.3}
+
+/* WEATHER */
+.cos-weather-root{position:absolute;inset:0;display:flex;flex-direction:column;color:#fff;overflow:hidden;background:linear-gradient(180deg,#1a5fa8 0%,#2d7fc4 35%,#4a9dd4 65%,#87bfe0 100%)}
+.cos-weather-root.rainy{background:linear-gradient(180deg,#1b2733 0%,#2a3a4a 40%,#3d5266 70%,#5a6e85 100%)}
+.cos-weather-sun{position:absolute;top:6%;right:-30px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,245,200,.95) 0%,rgba(255,220,130,.55) 25%,rgba(255,200,100,.15) 55%,transparent 75%);filter:blur(4px);pointer-events:none;animation:weatherSunGlow 6s ease-in-out infinite}
+.cos-weather-root.rainy .cos-weather-sun{opacity:.15}
+@keyframes weatherSunGlow{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+.cos-weather-clouds{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cos-weather-cloud{position:absolute;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,.55),rgba(255,255,255,.10) 70%,transparent 100%);filter:blur(20px)}
+.cloud-1{top:12%;left:-10%;width:240px;height:90px;opacity:.55;animation:weatherCloudMove1 40s linear infinite}
+.cloud-2{top:25%;left:40%;width:180px;height:70px;opacity:.45;animation:weatherCloudMove2 55s linear infinite}
+.cloud-3{top:40%;left:60%;width:300px;height:100px;opacity:.35;animation:weatherCloudMove1 65s linear infinite reverse}
+@keyframes weatherCloudMove1{0%{transform:translateX(0)}100%{transform:translateX(500px)}}
+@keyframes weatherCloudMove2{0%{transform:translateX(0)}100%{transform:translateX(-600px)}}
+.cos-weather-scroll{position:relative;z-index:5;flex:1;overflow-y:auto;padding:54px 18px 90px}
+.cos-weather-scroll::-webkit-scrollbar{display:none}
+.cos-weather-main{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:30px;padding:12px 0}
+.cos-weather-city{font-size:20px;font-weight:500;text-shadow:0 2px 8px rgba(0,0,0,.30);margin-bottom:8px}
+.cos-weather-temp{font-size:clamp(82px,26vw,136px);font-weight:200;letter-spacing:-6px;line-height:.92;text-shadow:0 6px 40px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.25);font-variant-numeric:tabular-nums;margin-left:-6px}
+.cos-weather-cond{font-size:13px;color:rgba(255,255,255,.85);margin-top:10px;text-shadow:0 1px 4px rgba(0,0,0,.30);padding:0 12px;line-height:1.4}
+.cos-weather-root .cos-card{background:rgba(255,255,255,.16);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.22);border-radius:var(--radius-card);box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.20);color:#fff;margin-bottom:14px;overflow:hidden}
+.cos-weather-card-title{font-size:11px;font-weight:600;color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:.8px;padding:14px 16px 8px}
+.cos-weather-hourly{display:flex;gap:6px;padding:4px 12px 4px 16px;overflow-x:auto;scrollbar-width:none}
+.cos-weather-hourly::-webkit-scrollbar{display:none}
+.cos-weather-hour{flex-shrink:0;width:62px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 4px}
+.cos-weather-hour-time{font-size:11px;color:rgba(255,255,255,.75);font-weight:500}
+.cos-weather-hour-icon{width:26px;height:26px;display:grid;place-items:center;color:#ffd76a}
+.cos-weather-hour-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cos-weather-hour-temp{font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
+.cos-weather-day{display:grid;grid-template-columns:70px 34px 1fr 80px;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid rgba(255,255,255,.08);margin:0 12px}
+.cos-weather-day:last-child{border-bottom:none}
+.cos-weather-day-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cos-weather-day-icon{width:26px;height:26px;display:grid;place-items:center;color:#ffd76a}
+.cos-weather-day-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cos-weather-day-bar{position:relative;height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.cos-weather-day-bar-fill{position:absolute;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#78b4ff 0%,#ffd76a 50%,#ff9500 100%);box-shadow:0 0 8px rgba(255,180,100,.45)}
+.cos-weather-day-temps{display:flex;justify-content:space-between;font-size:12px;font-variant-numeric:tabular-nums}
+.cos-weather-day-low{color:rgba(255,255,255,.55)}
+.cos-weather-day-high{color:#fff;font-weight:500}
+.cos-weather-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.cos-weather-mini{padding:16px;display:flex;flex-direction:column;gap:4px;min-height:112px}
+.cos-weather-mini-title{font-size:11px;font-weight:600;color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.cos-weather-mini-value{font-size:28px;font-weight:300;letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1}
+.cos-weather-mini-value small{font-size:14px;font-weight:400;opacity:.7}
+.cos-weather-mini-sub{font-size:11px;color:rgba(255,255,255,.60);margin-top:4px;line-height:1.3}
+
+/* GENERIC */
+.cos-generic-root{position:absolute;inset:0;display:flex;flex-direction:column;color:#fff;overflow:hidden}
+.cos-generic-bg{position:absolute;inset:0;filter:blur(60px) saturate(160%);opacity:.55;transform:scale(1.4);z-index:0;pointer-events:none}
+.cos-generic-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,26,.35) 0%,rgba(10,14,26,.75) 100%)}
+.cos-generic-content{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;padding:max(56px,env(safe-area-inset-top)) 22px max(40px,env(safe-area-inset-bottom));overflow-y:auto}
+.cos-generic-back{display:flex;align-items:center;gap:6px;padding:8px 14px 8px 10px;border-radius:var(--radius-pill);border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.12);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);color:#fff;font-size:14px;font-weight:500;align-self:flex-start;transition:transform var(--dur-base) var(--ease-bounce),background var(--dur-base)}
+.cos-generic-back:active{transform:scale(.92);background:rgba(255,255,255,.20)}
+.cos-generic-back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cos-generic-hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:48px;margin-bottom:30px;width:100%;max-width:320px}
+.cos-generic-icon{width:96px;height:96px;border-radius:28px;display:grid;place-items:center;position:relative;overflow:hidden;margin-bottom:22px;box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 12px 36px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.12);color:#fff}
+.cos-generic-icon svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cos-generic-title{font-size:30px;font-weight:600;letter-spacing:-.6px;text-shadow:0 2px 12px rgba(0,0,0,.35);line-height:1.15;margin-bottom:8px}
+.cos-generic-subtitle{font-size:14px;color:rgba(255,255,255,.72);line-height:1.4}
+.cos-generic-desc-card{width:100%;max-width:340px;padding:20px 22px;border-radius:var(--radius-card);background:rgba(255,255,255,.12);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 1px rgba(255,255,255,.28),0 8px 24px rgba(0,0,0,.30);margin-bottom:24px}
+.cos-generic-desc{font-size:13.5px;line-height:1.55;color:rgba(255,255,255,.85);text-align:center}
+.cos-generic-hint{margin-top:auto;padding:16px 0 8px;text-align:center;font-size:11px;color:rgba(255,255,255,.45);letter-spacing:.5px;text-transform:uppercase;font-weight:500}
+
+/* FOLDER MODAL */
+.folder-modal{position:absolute;inset:0;z-index:290;background:var(--scrim-bg);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);display:none;flex-direction:column;padding:60px 24px 40px;opacity:0;transition:opacity var(--dur-base)}
+.folder-modal.open{display:flex;opacity:1}
+.folder-modal-inner{flex:1;display:flex;flex-direction:column;gap:20px}
+.folder-modal-title{font-size:28px;font-weight:600;color:var(--text-primary);text-align:center}
+.folder-modal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 12px;margin-bottom:auto}
+.folder-modal-app{display:flex;flex-direction:column;align-items:center;gap:8px;transition:transform var(--dur-base) var(--ease-bounce)}
+.folder-modal-app:active{transform:scale(.86)}
+.folder-modal-icon{width:68px;height:68px;border-radius:22px;display:grid;place-items:center;color:#fff;box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 8px 20px var(--shadow-soft)}
+.folder-modal-icon svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.folder-modal-label{font-size:12px;font-weight:500;color:var(--text-primary);text-align:center}
+.folder-modal-close{padding:14px;border-radius:20px;border:1px solid var(--glass-border);background:var(--glass-bg);color:var(--text-primary);font-size:14px;font-weight:600}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:0.01ms !important;animation-duration:0.01ms !important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="wallpaper" id="wallpaper">
+    <div class="wallpaper-sky"></div>
+    <canvas id="rainCanvas"></canvas>
+    <div class="wallpaper-mountains">
+      <svg viewBox="0 0 390 300" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="mountainBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2a4a6a"/><stop offset="100%" stop-color="#1a3050"/></linearGradient>
+          <linearGradient id="mountainMid" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e3a55"/><stop offset="100%" stop-color="#12283d"/></linearGradient>
+          <linearGradient id="mountainFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#142a3d"/><stop offset="100%" stop-color="#0a1825"/></linearGradient>
+        </defs>
+        <path d="M0,180 L60,110 L110,150 L160,90 L220,140 L280,100 L340,145 L390,120 L390,300 L0,300 Z" fill="url(#mountainBack)"/>
+        <path d="M0,210 L50,160 L100,190 L150,140 L210,180 L270,150 L330,185 L390,160 L390,300 L0,300 Z" fill="url(#mountainMid)"/>
+        <path d="M0,240 L70,200 L130,225 L190,190 L250,220 L310,195 L370,225 L390,210 L390,300 L0,300 Z" fill="url(#mountainFront)"/>
+      </svg>
+    </div>
+  </div>
+  <div class="foreground-mountains" id="foregroundMountains">
+    <svg viewBox="0 0 390 320" preserveAspectRatio="none">
+      <path d="M0,240 L50,190 L100,220 L160,170 L220,210 L280,180 L340,215 L390,195 L390,320 L0,320 Z" fill="#0a1825" opacity="0.92"/>
+    </svg>
+  </div>
+
+  <!-- FLUID CLOUD -->
+  <div id="fluidIsland" class="fluid-island">
+    <div class="island-collapsed">
+      <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+    </div>
+    <div class="island-expanded">
+      <div class="island-cover" id="islandCover"></div>
+      <div class="island-info">
+        <div class="island-title" id="islandTitle">Midnight City</div>
+        <div class="island-artist" id="islandArtist">M83</div>
+        <div class="island-progress"><i id="islandProgress"></i></div>
+      </div>
+      <div class="island-controls">
+        <button class="island-ctrl" id="islandPlay"></button>
+        <button class="island-ctrl" id="islandNext"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREENS -->
+  <div class="screens-container">
+    <section id="lockScreen" class="screen"></section>
+    <section id="homeScreen" class="screen hidden-below"></section>
+  </div>
+
+  <!-- CONTROL CENTER -->
+  <div id="ccModule" class="cc-module">
+    <div id="ccScrim" class="cc-scrim"></div>
+    <div id="ccShade" class="cc-shade">
+      <div id="ccSplit" class="cc-split">
+        <section id="ccControls" class="cc-panel cc-panel-controls"></section>
+        <section id="ccNotifs" class="cc-panel cc-panel-notifs"></section>
+      </div>
+    </div>
+    <div id="ccPopup" class="cc-popup">
+      <div class="cc-popup-card">
+        <div class="cc-popup-header">
+          <span class="cc-popup-title" id="ccPopupTitle"></span>
+          <button class="cc-popup-close" id="ccPopupClose">✕</button>
+        </div>
+        <div class="cc-popup-body" id="ccPopupBody"></div>
+      </div>
+    </div>
+    <div id="ccPower" class="cc-power">
+      <div class="cc-power-slider">
+        <div class="cc-power-track">
+          <div class="cc-power-label top">Перезагрузка</div>
+          <div class="cc-power-label bottom">Выключение</div>
+          <div class="cc-power-knob" id="ccPowerKnob"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP MODAL -->
+  <div id="appModal" class="app-modal">
+    <div id="appModalRoot" class="app-modal-root"></div>
+  </div>
+
+  <!-- FOLDER MODAL -->
+  <div id="folderModal" class="folder-modal">
+    <div id="folderModalRoot"></div>
+  </div>
+
+  <!-- FLASHLIGHT / FLASH -->
+  <div id="flashlightBeam" class="flashlight-beam"></div>
+  <div id="screenFlash" class="screen-flash"></div>
+</div>
+
+<!-- ============================================================
+     SCRIPT — всё в одном модуле
+     ============================================================ -->
+<script type="module">
+
+/* ============================================================
+   SVG ICONS
+   ============================================================ */
+const ICONS = {
+  wifi: '<path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>',
+  signal: '<path d="M2 12h2"/><path d="M6 8v8"/><path d="M10 5v14"/><path d="M14 9v6"/><path d="M18 7v10"/><path d="M22 12h-2"/>',
+  bluetooth: '<polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/>',
+  flash: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  airplane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+  rotate: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
+  moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+  battery: '<rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><rect x="4" y="9" width="12" height="6" rx="1" fill="currentColor" stroke="none"/>',
+  hotspot: '<circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49"/><path d="M7.76 16.24a6 6 0 0 1 0-8.49"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 19.07a10 10 0 0 1 0-14.14"/>',
+  camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  screenshot: '<path d="M6 2v4H2"/><path d="M18 2v4h4"/><path d="M6 22v-4H2"/><path d="M18 22v-4h4"/><rect x="6" y="6" width="12" height="12" rx="2"/>',
+  record: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>',
+  nfc: '<path d="M6 8h.01"/><path d="M10 12h.01"/><path d="M14 16h.01"/><path d="M4 4l16 16"/>',
+  location: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+  headphones: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',
+  watch: '<circle cx="12" cy="12" r="6"/><polyline points="12 10 12 12 13 13"/><path d="M16.13 7.66 15 2H9L7.87 7.66"/><path d="M7.87 16.34 9 22h6l1.13-5.66"/>',
+  car: '<path d="M14 16H9m10 0h2a2 2 0 0 0 2-2v-3.85a1 1 0 0 0-.7-.95L18 8l-1.65-3.3A2 2 0 0 0 14.56 3.5h-5.1a2 2 0 0 0-1.79 1.2L6 8l-4.3 1.2a1 1 0 0 0-.7.95V14a2 2 0 0 0 2 2h2"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/>',
+  music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  play: '<polygon points="6 4 20 12 6 20 6 4"/>',
+  pause: '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
+  prev: '<rect x="4" y="4" width="3" height="16" rx="1"/><polygon points="20 4 9 12 20 20 20 4"/>',
+  next: '<rect x="17" y="4" width="3" height="16" rx="1"/><polygon points="4 4 15 12 4 20 4 4"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/>',
+  volume: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+  'volume-mute': '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  power: '<path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/>',
+  phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  browser: '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+  gallery: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  notes: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  calculator: '<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10"/><line x1="12" y1="10" x2="12" y2="10"/><line x1="16" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="8" y2="14"/><line x1="12" y1="14" x2="12" y2="14"/><line x1="16" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="8" y2="18"/><line x1="12" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16" y2="18"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  sunny: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
+  cloudy: '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>',
+  rain: '<path d="M20 16.2A4.5 4.5 0 0 0 17.5 8h-1.8A7 7 0 1 0 4 14.9"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/>',
+  'chevron-right': '<polyline points="9 18 15 12 9 6"/>',
+  'chevron-left': '<polyline points="15 18 9 12 15 6"/>',
+  plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  close: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  cloud: '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>',
+  brush: '<path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>',
+  info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+  search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
+  video: '<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>',
+  theme: '<circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor" stroke="none"/>',
+  files: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+  recorder: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>',
+  broom: '<path d="M19 4l-5 5"/><path d="M14 9l-4.5 4.5"/><path d="M9.5 13.5L4 19l1 2 2-1 5.5-5.5"/><path d="M9.5 13.5L14 9"/><path d="M16 18l4 3"/><path d="M13 21l2-1"/>',
+  payment: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>',
+  hangup: '<path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.1-.7-.28-.79-.73-1.68-1.36-2.66-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/>',
+  backspace: '<path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/>',
+  timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3L2 6"/><path d="M22 6l-3-3"/>',
+  keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="10" x2="6" y2="10"/><line x1="10" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="14" y2="10"/><line x1="18" y1="10" x2="18" y2="10"/><line x1="6" y1="14" x2="18" y2="14"/>',
+  mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>',
+  speaker: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+  'battery-eco': '<rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><path d="M9 12h5M11 9l-2 3h3l-2 3"/>',
+  book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  wallet: '<path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
+  qr: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/>'
+};
+
+function icon(name, opts = {}) {
+  const size = opts.size || 24;
+  const cls = opts.class ? ' class="' + opts.class + '"' : '';
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24"' + cls + ' aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+}
+
+/* ============================================================
+   SYSTEM STATE
+   ============================================================ */
+const SystemState = {
+  theme: 'dark',
+  darkMode: true,
+  accentColor: '#1E6BFF',
+  accentPresets: ['#1E6BFF','#00B87C','#FF6B00','#8A4FFF','#FF2E63'],
+  weather: 'sunny',
+  screen: 'lock',
+  wifiOn: true,
+  activeWifi: 'Home_5G_Ultra',
+  wifiNetworks: [
+    { ssid: 'Home_5G_Ultra', status: 'Подключено', secured: true },
+    { ssid: 'OPPO_Guest', status: 'Защищено', secured: true },
+    { ssid: 'Cafe_Free_WiFi', status: 'Открытая сеть', secured: false }
+  ],
+  mobileOn: true,
+  carrier: 'MegaFon 5G',
+  carriers: [
+    { name: 'MegaFon 5G', status: 'Активно' },
+    { name: 'МТС 4G', status: 'Доступно' },
+    { name: 'Beeline 4G', status: 'Доступно' }
+  ],
+  bluetoothOn: false,
+  bluetoothDevices: [
+    { name: 'OPPO Enco X3', status: '90%', connected: true, icon: 'headphones' },
+    { name: 'OPPO Watch X', status: 'Отключено', connected: false, icon: 'watch' },
+    { name: 'Car Audio', status: 'Отключено', connected: false, icon: 'car' }
+  ],
+  flashOn: false,
+  airplaneOn: false,
+  rotateOn: true,
+  ecoOn: false,
+  dndOn: false,
+  hotspotOn: false,
+  nfcOn: false,
+  geoOn: false,
+  recordingOn: false,
+  playing: true,
+  trackIndex: 0,
+  progress: 42,
+  volume: 0.48,
+  brightness: 0.72,
+  tracks: [
+    { title: 'Midnight City', artist: 'M83', icon: 'music', bg: 'linear-gradient(135deg,#ff6b6b,#8a4fff,#4ecdc4)' },
+    { title: 'Blinding Lights', artist: 'The Weeknd', icon: 'music', bg: 'linear-gradient(135deg,#ff2e63,#8a4fff,#1E6BFF)' },
+    { title: 'Levitating', artist: 'Dua Lipa', icon: 'music', bg: 'linear-gradient(135deg,#ff9500,#ff2e63,#8a4fff)' },
+    { title: 'Starboy', artist: 'The Weeknd', icon: 'music', bg: 'linear-gradient(135deg,#1E6BFF,#8a4fff,#ff2e63)' }
+  ],
+  islandOpen: false,
+  ccOpen: false,
+  ccMode: 'controls',
+  ccLayout: 'split',
+  ccTileShape: 'circle',
+  ccTileLabels: true,
+  ccEditMode: false,
+  ccTilesLayout: null,
+  ccTrayTiles: null,
+  notifications: [
+    { id: 'n1', title: 'Сообщения', text: 'Привет, как продвигается проект?', time: '2 мин назад', icon: 'message', bg: 'linear-gradient(135deg,#5ac8fa,#007aff)' },
+    { id: 'n2', title: 'Диспетчер телефона', text: 'Система оптимизирована на 100%', time: '15 мин назад', icon: 'shield', bg: 'linear-gradient(135deg,#00B87C,#00b894)' },
+    { id: 'n3', title: 'Погода', text: 'Вечером ожидается небольшой дождь', time: '1 ч назад', icon: 'rain', bg: 'linear-gradient(135deg,#4a90e2,#1E6BFF)' },
+    { id: 'n4', title: 'Fluid Cloud', text: 'Синхронизация завершена · 12 файлов', time: '2 ч назад', icon: 'cloud', bg: 'linear-gradient(135deg,#8a4fff,#1E6BFF)' }
+  ],
+  battery: 86,
+  deviceName: 'OPPO Find X9 Ultra',
+  systemVersion: 'ColorOS 17',
+  androidVersion: 'Android 17',
+  cpu: 'Snapdragon 8 Elite Gen 2',
+  ram: '16 + 12 ГБ',
+  storage: '512 ГБ',
+  score: 94,
+  memoryCleanable: '2.4 ГБ',
+  appOpen: null,
+  _listeners: {},
+  on(key, fn) { (this._listeners[key] = this._listeners[key] || []).push(fn); return () => { this._listeners[key] = this._listeners[key].filter(f => f !== fn); }; },
+  emit(key, val) { (this._listeners[key] || []).forEach(fn => { try { fn(val, key); } catch(e) { console.error(e); } }); (this._listeners['*'] || []).forEach(fn => { try { fn(key, val); } catch(e) {} }); },
+  set(key, val) { if (this[key] === val) return val; this[key] = val; this.emit(key, val); return val; },
+  toggle(key) { return this.set(key, !this[key]); },
+  setAccent(color) { this.set('accentColor', color); this.applyAccent(); },
+  applyAccent() {
+    const hex = this.accentColor;
+    const n = parseInt(hex.replace('#',''), 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    document.documentElement.style.setProperty('--accent', hex);
+    document.documentElement.style.setProperty('--cc-accent', hex);
+    document.documentElement.style.setProperty('--accent-rgb', r + ',' + g + ',' + b);
+    document.documentElement.style.setProperty('--accent-glow', 'rgba(' + r + ',' + g + ',' + b + ',.35)');
+  },
+  setTheme(theme) {
+    this.theme = theme;
+    this.darkMode = theme === 'dark';
+    document.body.classList.toggle('dark', this.darkMode);
+    document.body.classList.toggle('light', !this.darkMode);
+    this.emit('theme', theme);
+  },
+  toggleTheme() { this.setTheme(this.theme === 'dark' ? 'light' : 'dark'); },
+  currentTrack() { return this.tracks[this.trackIndex] || this.tracks[0]; },
+  nextTrack() { this.set('trackIndex', (this.trackIndex + 1) % this.tracks.length); this.set('progress', 0); return this.currentTrack(); },
+  prevTrack() { this.set('trackIndex', (this.trackIndex - 1 + this.tracks.length) % this.tracks.length); this.set('progress', 0); return this.currentTrack(); }
+};
+window.SystemState = SystemState;
+
+/* ============================================================
+   CLOCK — обновление всех [data-clock]
+   ============================================================ */
+const DAYS_FULL = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+const DAYS_SHORT = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const MONTHS_FULL = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MONTHS_SHORT = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const pad2 = n => n < 10 ? '0' + n : '' + n;
+
+function updateAllClock(date) {
+  const hm = pad2(date.getHours()) + ':' + pad2(date.getMinutes());
+  const fullDate = DAYS_FULL[date.getDay()] + ', ' + date.getDate() + ' ' + MONTHS_FULL[date.getMonth()];
+  const shortDate = DAYS_SHORT[date.getDay()] + ', ' + date.getDate() + ' ' + MONTHS_SHORT[date.getMonth()] + '.';
+  const onlyDate = date.getDate() + ' ' + MONTHS_FULL[date.getMonth()];
+  const dayOnly = DAYS_FULL[date.getDay()];
+
+  document.querySelectorAll('[data-clock="hm"]').forEach(el => el.textContent = hm);
+  document.querySelectorAll('[data-clock="hms"]').forEach(el => el.textContent = hm + ':' + pad2(date.getSeconds()));
+  document.querySelectorAll('[data-date="full"]').forEach(el => el.textContent = fullDate);
+  document.querySelectorAll('[data-date="short"]').forEach(el => el.textContent = shortDate);
+  document.querySelectorAll('[data-date="only"]').forEach(el => el.textContent = onlyDate);
+  document.querySelectorAll('[data-date="day"]').forEach(el => el.textContent = dayOnly);
+}
+updateAllClock(new Date());
+setInterval(() => updateAllClock(new Date()), 1000);
+
+/* ============================================================
+   FLUID CLOUD
+   ============================================================ */
+const islandEl = document.getElementById('fluidIsland');
+const islandCollapsed = islandEl.querySelector('.island-collapsed');
+const islandExpanded = islandEl.querySelector('.island-expanded');
+
+function updateFluidCloud() {
+  const track = SystemState.currentTrack();
+  document.getElementById('islandTitle').textContent = track.title;
+  document.getElementById('islandArtist').textContent = track.artist;
+  const cover = document.getElementById('islandCover');
+  cover.innerHTML = icon(track.icon || 'music', { size: 26 });
+  cover.style.background = track.bg || '';
+  document.getElementById('islandPlay').innerHTML = icon(SystemState.playing ? 'pause' : 'play', { size: 14 });
+  document.getElementById('islandPlay').querySelector('svg').style.fill = '#fff';
+  document.getElementById('islandPlay').querySelector('svg').style.stroke = 'none';
+  document.getElementById('islandNext').innerHTML = icon('next', { size: 14 });
+  document.getElementById('islandNext').querySelector('svg').style.fill = '#fff';
+  document.getElementById('islandNext').querySelector('svg').style.stroke = 'none';
+  document.getElementById('islandProgress').style.width = SystemState.progress + '%';
+}
+
+islandEl.addEventListener('pointerup', (e) => {
+  if (e.target.closest('.island-ctrl')) return;
+  SystemState.islandOpen = !SystemState.islandOpen;
+  islandEl.classList.toggle('expanded', SystemState.islandOpen);
+});
+
+document.getElementById('islandPlay').addEventListener('pointerup', (e) => {
+  e.stopPropagation();
+  SystemState.toggle('playing');
+  updateFluidCloud();
+});
+
+document.getElementById('islandNext').addEventListener('pointerup', (e) => {
+  e.stopPropagation();
+  SystemState.nextTrack();
+  updateFluidCloud();
+});
+
+setInterval(() => {
+  if (SystemState.playing) {
+    SystemState.progress = (SystemState.progress + 0.4) % 100;
+    document.getElementById('islandProgress').style.width = SystemState.progress + '%';
+    const ccp = document.getElementById('ccMediaProgress');
+    if (ccp) ccp.style.width = SystemState.progress + '%';
+  }
+}, 500);
+
+updateFluidCloud();
+SystemState.on('trackIndex', updateFluidCloud);
+SystemState.on('playing', updateFluidCloud);
+
+/* ============================================================
+   LOCK SCREEN
+   ============================================================ */
+function buildLockScreen() {
+  const root = document.getElementById('lockScreen');
+  root.innerHTML = `
+    <div class="lock-top-bar">
+      <span data-clock="hm">09:41</span>
+      <div class="status-right">
+        ${icon('signal', { size: 16 })}${icon('wifi', { size: 16 })}${icon('battery', { size: 18 })}
+      </div>
+    </div>
+    <div class="lock-clock">
+      <div class="lock-clock-time" data-clock="hm">09:41</div>
+      <div class="lock-clock-date" data-date="full">Понедельник, 30 декабря</div>
+    </div>
+    <div class="lock-weather-widget">
+      <div class="w-icon" id="lockWeatherIcon"></div>
+      <div class="w-info">
+        <div class="w-temp" id="lockWeatherTemp">+18°</div>
+        <div class="w-desc" id="lockWeatherDesc">Ясно · Санкт-Петербург</div>
+      </div>
+    </div>
+    <div class="lock-bottom">
+      <button class="lock-shortcut" id="lockFlash" aria-label="Фонарик">${icon('flash', { size: 24 })}</button>
+      <div class="lock-hint">Свайп вверх</div>
+      <button class="lock-shortcut" id="lockCamera" aria-label="Камера">${icon('camera', { size: 24 })}</button>
+    </div>
+    <div class="lock-swipe-zone" id="lockSwipeZone"></div>
+  `;
+  updateLockWeather();
+  updateLockFlashlight();
+
+  document.getElementById('lockFlash').addEventListener('pointerup', (e) => {
+    e.stopPropagation();
+    SystemState.toggle('flashOn');
+    updateLockFlashlight();
+  });
+  document.getElementById('lockCamera').addEventListener('pointerup', (e) => {
+    e.stopPropagation();
+    openApp('camera');
+  });
+
+  /* Разблокировка */
+  const swipeZone = document.getElementById('lockSwipeZone');
+  swipeZone.addEventListener('pointerup', () => showScreen('home'));
+
+  /* Свайп вверх по всему локскрину */
+  let startY = 0;
+  root.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.lock-shortcut')) return;
+    startY = e.clientY;
+  });
+  root.addEventListener('pointerup', (e) => {
+    if (e.target.closest('.lock-shortcut')) return;
+    if (startY && startY - e.clientY > 60) {
+      showScreen('home');
+      startY = 0;
+    }
+  });
+}
+
+function updateLockWeather() {
+  const isRain = SystemState.weather === 'rain';
+  const iconEl = document.getElementById('lockWeatherIcon');
+  if (iconEl) iconEl.innerHTML = icon(isRain ? 'rain' : 'sunny', { size: 26 });
+  document.getElementById('lockWeatherTemp').textContent = isRain ? '+14°' : '+18°';
+  document.getElementById('lockWeatherDesc').textContent = isRain ? 'Дождь · Санкт-Петербург' : 'Ясно · Санкт-Петербург';
+}
+
+function updateLockFlashlight() {
+  const btn = document.getElementById('lockFlash');
+  if (btn) btn.classList.toggle('active', !!SystemState.flashOn);
+  const beam = document.getElementById('flashlightBeam');
+  if (beam) beam.classList.toggle('on', !!SystemState.flashOn);
+}
+
+SystemState.on('weather', updateLockWeather);
+SystemState.on('flashOn', updateLockFlashlight);
+
+/* ============================================================
+   HOME SCREEN
+   ============================================================ */
+const APPS = [
+  { id: 'settings', label: 'Настройки', icon: 'settings', bg: 'linear-gradient(135deg,#8e8e93,#636366)' },
+  { id: 'phone', label: 'Телефон', icon: 'phone', bg: 'linear-gradient(135deg,#34c759,#28a745)' },
+  { id: 'messages', label: 'Сообщения', icon: 'message', bg: 'linear-gradient(135deg,#5ac8fa,#007aff)' },
+  { id: 'browser', label: 'Браузер', icon: 'browser', bg: 'linear-gradient(135deg,#5ac8fa,#32ade6)' },
+  { id: 'camera', label: 'Камера', icon: 'camera', bg: 'linear-gradient(135deg,#2a2d33,#1a1d22)' },
+  { id: 'gallery', label: 'Фото', icon: 'gallery', bg: 'linear-gradient(135deg,#ffffff,#f0f0f0)' },
+  { id: 'clock', label: 'Часы', icon: 'clock', bg: 'linear-gradient(135deg,#1c1c1e,#000)' },
+  { id: 'weather', label: 'Погода', icon: 'sunny', bg: 'linear-gradient(135deg,#5ac8fa,#1a5fa8)' },
+  { id: 'calendar', label: 'Календарь', icon: 'calendar', bg: 'linear-gradient(135deg,#ffffff,#f0f0f0)' },
+  { id: 'notes', label: 'Заметки', icon: 'notes', bg: 'linear-gradient(135deg,#ffd60a,#ffb300)' },
+  { id: 'calculator', label: 'Калькулятор', icon: 'calculator', bg: 'linear-gradient(135deg,#ff9500,#ff6b00)' },
+  { id: 'recorder', label: 'Диктофон', icon: 'recorder', bg: 'linear-gradient(135deg,#ff453a,#d70015)' },
+  { id: 'files', label: 'Мои файлы', icon: 'files', bg: 'linear-gradient(135deg,#ffcc00,#ff9500)' },
+  { id: 'manager', label: 'Диспетчер', icon: 'shield', bg: 'linear-gradient(135deg,#30b0c7,#0088aa)' },
+  { id: 'music', label: 'Музыка', icon: 'music', bg: 'linear-gradient(135deg,#ff2e63,#ff006e)' },
+  { id: 'video', label: 'Видео', icon: 'video', bg: 'linear-gradient(135deg,#5856d6,#3634a3)' },
+  { id: 'theme', label: 'Магазин тем', icon: 'theme', bg: 'linear-gradient(135deg,#ff9500,#ff2e63)' }
+];
+const FOLDER_APPS = ['gallery','calendar','recorder','theme'];
+const DOCK_APPS = ['phone','messages','browser','camera'];
+
+function buildHomeScreen() {
+  const root = document.getElementById('homeScreen');
+  const gridApps = APPS.filter(a => !FOLDER_APPS.includes(a.id));
+
+  root.innerHTML = `
+    <div class="home-status-bar">
+      <span data-clock="hm">09:41</span>
+      <span data-date="only">30 декабря</span>
+    </div>
+    <div class="home-widget-row">
+      <div class="home-clock-widget">
+        <div class="hc-time" data-clock="hm">09:41</div>
+        <div class="hc-date" data-date="day">Понедельник</div>
+      </div>
+      <div class="home-weather-widget">
+        <div class="w-icon" id="homeWeatherIcon"></div>
+        <div>
+          <div class="w-temp" id="homeWeatherTemp">+18°</div>
+          <div class="w-city">СПб</div>
+        </div>
+      </div>
+    </div>
+    <div class="home-grid" id="homeGrid">
+      <div class="large-folder" id="largeFolder">
+        ${FOLDER_APPS.map(id => {
+          const a = APPS.find(x => x.id === id);
+          return '<button class="folder-app" data-app="' + a.id + '"><div class="folder-icon" style="background:' + a.bg + '">' + icon(a.icon, { size: 24 }) + '</div><span class="folder-label">' + a.label + '</span></button>';
+        }).join('')}
+      </div>
+      ${gridApps.map(a => '<button class="app-item" data-app="' + a.id + '"><div class="app-icon" style="background:' + a.bg + '">' + icon(a.icon, { size: 30 }) + '</div><span class="app-label">' + a.label + '</span></button>').join('')}
+    </div>
+    <nav class="floating-nav">
+      ${DOCK_APPS.map(id => { const a = APPS.find(x => x.id === id); return '<button class="nav-icon" data-app="' + a.id + '">' + icon(a.icon, { size: 24 }) + '</button>'; }).join('')}
+    </nav>
+  `;
+
+  updateHomeWeather();
+
+  /* Клики по иконкам */
+  root.querySelectorAll('[data-app]').forEach(el => {
+    el.addEventListener('pointerup', (e) => {
+      e.stopPropagation();
+      const appId = el.dataset.app;
+      const folderApp = el.closest('.folder-app');
+      if (folderApp) { openApp(appId); return; }
+      openApp(appId);
+    });
+  });
+
+  /* Клик по папке (не по иконке) */
+  const folder = document.getElementById('largeFolder');
+  if (folder) {
+    folder.addEventListener('pointerup', (e) => {
+      if (e.target.closest('.folder-app')) return;
+      openFolderModal();
+    });
+  }
+
+  /* Клик по статусбару — открыть шторку */
+  const sb = root.querySelector('.home-status-bar');
+  if (sb) {
+    sb.addEventListener('pointerup', (e) => {
+      e.stopPropagation();
+      const rect = sb.getBoundingClientRect();
+      const isRight = (e.clientX - rect.left) > rect.width / 2;
+      openCC(isRight ? 'controls' : 'notifs');
+    });
+  }
+}
+
+function updateHomeWeather() {
+  const isRain = SystemState.weather === 'rain';
+  const iconEl = document.getElementById('homeWeatherIcon');
+  if (iconEl) iconEl.innerHTML = icon(isRain ? 'rain' : 'sunny', { size: 24 });
+  document.getElementById('homeWeatherTemp').textContent = isRain ? '+14°' : '+18°';
+}
+SystemState.on('weather', updateHomeWeather);
+
+/* ============================================================
+   SCREEN SWITCH
+   ============================================================ */
+function showScreen(name) {
+  const lock = document.getElementById('lockScreen');
+  const home = document.getElementById('homeScreen');
+  if (name === 'lock') {
+    lock.classList.remove('hidden-above');
+    home.classList.add('hidden-below');
+  } else if (name === 'home') {
+    lock.classList.add('hidden-above');
+    home.classList.remove('hidden-below');
+  }
+  SystemState.set('screen', name);
+}
+window.showScreen = showScreen;
+
+/* ============================================================
+   CONTROL CENTER
+   ============================================================ */
+const ccModule = document.getElementById('ccModule');
+const ccSplit = document.getElementById('ccSplit');
+const ccControls = document.getElementById('ccControls');
+const ccNotifs = document.getElementById('ccNotifs');
+
+function buildControlCenter() {
+  ccControls.innerHTML = `
+    <header class="cc-header">
+      <div class="cc-header-left">
+        <span class="cc-time" data-clock="hm">09:41</span>
+        <span class="cc-date" data-date="short">Ср, 30 дек.</span>
+        <span class="cc-battery">86%</span>
+      </div>
+      <div class="cc-header-right">
+        <button class="cc-icon-btn" id="ccEditBtn">${icon('edit', { size: 18 })}</button>
+        <button class="cc-icon-btn" id="ccPowerBtn">${icon('power', { size: 18 })}</button>
+        <button class="cc-icon-btn" id="ccSettingsBtn">${icon('settings', { size: 18 })}</button>
+      </div>
+    </header>
+    <div class="cc-grid">
+      <div class="cc-capsule cc-span-2" id="capWifi">
+        <div class="cc-cap-icon">${icon('wifi', { size: 20 })}</div>
+        <div class="cc-cap-text">
+          <div class="cc-cap-title">Wi-Fi</div>
+          <div class="cc-cap-sub" id="capWifiSub">Home_5G_Ultra</div>
+        </div>
+        <button class="cc-cap-arrow" id="wifiArrow">›</button>
+      </div>
+      <div class="cc-capsule cc-span-2" id="capMobile">
+        <div class="cc-cap-icon">${icon('signal', { size: 20 })}</div>
+        <div class="cc-cap-text">
+          <div class="cc-cap-title">Мобильные данные</div>
+          <div class="cc-cap-sub" id="capMobileSub">MegaFon 5G</div>
+        </div>
+        <button class="cc-cap-arrow" id="mobileArrow">›</button>
+      </div>
+      <div class="cc-media cc-span-2" id="ccMedia">
+        <div class="cc-media-bg" id="ccMediaBg"></div>
+        <div class="cc-media-content">
+          <div class="cc-media-title" id="ccMediaTitle">Midnight City</div>
+          <div class="cc-media-artist" id="ccMediaArtist">M83</div>
+          <div class="cc-media-progress"><i id="ccMediaProgress"></i></div>
+          <div class="cc-media-controls">
+            <button class="cc-media-btn" id="ccPrevBtn">${icon('prev', { size: 18 })}</button>
+            <button class="cc-media-btn cc-media-play" id="ccPlayBtn">${icon('pause', { size: 22 })}</button>
+            <button class="cc-media-btn" id="ccNextBtn">${icon('next', { size: 18 })}</button>
+          </div>
+        </div>
+      </div>
+      <div class="cc-sliders cc-span-2">
+        <div class="cc-slider" id="sliderBrightness">
+          <div class="cc-slider-track"><div class="cc-slider-fill" id="brightnessFill" style="height:72%"></div></div>
+          <div class="cc-slider-icon" id="brightnessIcon">${icon('sun', { size: 16 })}</div>
+        </div>
+        <div class="cc-slider" id="sliderVolume">
+          <div class="cc-slider-track"><div class="cc-slider-fill" id="volumeFill" style="height:48%"></div></div>
+          <div class="cc-slider-icon" id="volumeIcon">${icon('volume', { size: 16 })}</div>
+        </div>
+      </div>
+      <div class="cc-tiles-wrap cc-span-4">
+        <div class="cc-tiles-pages" id="ccTilesPages">
+          <div class="cc-tiles-page" id="ccTilesPage1"></div>
+          <div class="cc-tiles-page" id="ccTilesPage2"></div>
+        </div>
+        <div class="cc-pager-dots" id="ccPagerDots"><span class="dot active"></span><span class="dot"></span></div>
+      </div>
+    </div>
+  `;
+
+  ccNotifs.innerHTML = `
+    <header class="cc-header">
+      <div class="cc-header-left"><span class="cc-time">Уведомления</span></div>
+      <div class="cc-header-right"><button class="cc-icon-btn cc-icon-btn-text" id="ccClearAllBtn">Очистить все</button></div>
+    </header>
+    <div class="cc-notif-list" id="ccNotifList"></div>
+  `;
+
+  updateCapsules();
+  renderTiles();
+  renderNotifs();
+  bindMedia();
+  bindSliders();
+  bindCapsules();
+  bindCCHeader();
+  bindNotifSwipe();
+  bindTilesSwipe();
+  updateCCMedia();
+}
+
+/* --- Capsules --- */
+function updateCapsules() {
+  document.getElementById('capWifi').classList.toggle('active', !!SystemState.wifiOn);
+  document.getElementById('capMobile').classList.toggle('active', !!SystemState.mobileOn);
+  document.getElementById('capWifiSub').textContent = SystemState.wifiOn ? SystemState.activeWifi : 'Выкл';
+  document.getElementById('capMobileSub').textContent = SystemState.mobileOn ? SystemState.carrier : 'Выкл';
+}
+
+function bindCapsules() {
+  document.getElementById('capWifi').addEventListener('pointerup', (e) => {
+    if (e.target.closest('.cc-cap-arrow')) return;
+    SystemState.toggle('wifiOn');
+    updateCapsules();
+  });
+  document.getElementById('capMobile').addEventListener('pointerup', (e) => {
+    if (e.target.closest('.cc-cap-arrow')) return;
+    SystemState.toggle('mobileOn');
+    updateCapsules();
+  });
+  document.getElementById('wifiArrow').addEventListener('pointerup', (e) => {
+    e.stopPropagation();
+    openWifiPopup();
+  });
+  document.getElementById('mobileArrow').addEventListener('pointerup', (e) => {
+    e.stopPropagation();
+    openMobilePopup();
+  });
+}
+
+/* --- Media --- */
+function updateCCMedia() {
+  const track = SystemState.currentTrack();
+  document.getElementById('ccMediaTitle').textContent = track.title;
+  document.getElementById('ccMediaArtist').textContent = track.artist;
+  document.getElementById('ccMediaBg').style.background = track.bg || '';
+  document.getElementById('ccPlayBtn').innerHTML = icon(SystemState.playing ? 'pause' : 'play', { size: 22 });
+  document.getElementById('ccPlayBtn').querySelector('svg').style.fill = '#fff';
+  document.getElementById('ccPlayBtn').querySelector('svg').style.stroke = 'none';
+  document.getElementById('ccMediaProgress').style.width = SystemState.progress + '%';
+}
+function bindMedia() {
+  document.getElementById('ccPrevBtn').addEventListener('pointerup', (e) => {
+    e.stopPropagation();
+    SystemState.prevTrack();
+    updateCCMedia();
+    updateFluidCloud();
+  });
+  document.getElementById('ccNextBtn').addEventListener('pointerup', (e) => {
+    e.stopPropagation();
+    SystemState.nextTrack();
+    updateCCMedia();
+    updateFluidCloud();
+  });
+  document.getElementById('ccPlayBtn').addEventListener('pointerup', (e) => {
+    e.stopPropagation();
+    SystemState.toggle('playing');
+    updateCCMedia();
+    updateFluidCloud();
+  });
+}
+SystemState.on('trackIndex', updateCCMedia);
+SystemState.on('playing', updateCCMedia);
+
+/* --- Sliders --- */
+function bindSliders() {
+  const bTrack = document.querySelector('#sliderBrightness .cc-slider-track');
+  const bFill = document.getElementById('brightnessFill');
+  const vTrack = document.querySelector('#sliderVolume .cc-slider-track');
+  const vFill = document.getElementById('volumeFill');
+
+  function makeSlider(track, fill, key, applyFn, iconEl) {
+    let dragging = false, pointerId = null;
+    function setY(clientY) {
+      const r = track.getBoundingClientRect();
+      let pct = (r.bottom - clientY) / r.height;
+      pct = Math.max(0.02, Math.min(1, pct));
+      fill.style.height = (pct * 100) + '%';
+      SystemState[key] = pct;
+      applyFn(pct);
+      if (iconEl) iconEl(pct);
+    }
+    track.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      dragging = true;
+      pointerId = e.pointerId;
+      try { track.setPointerCapture(pointerId); } catch(_){}
+      setY(e.clientY);
+    });
+    track.addEventListener('pointermove', (e) => {
+      if (!dragging || e.pointerId !== pointerId) return;
+      setY(e.clientY);
+    });
+    const stop = (e) => {
+      if (e && e.pointerId !== pointerId) return;
+      dragging = false;
+      try { track.releasePointerCapture(pointerId); } catch(_){}
+      pointerId = null;
+    };
+    track.addEventListener('pointerup', stop);
+    track.addEventListener('pointercancel', stop);
+  }
+
+  makeSlider(bTrack, bFill, 'brightness',
+    (pct) => {
+      const b = 0.35 + pct * 0.80;
+      document.getElementById('app').style.filter = 'brightness(' + b.toFixed(3) + ')';
+    },
+    (pct) => {
+      document.getElementById('brightnessIcon').innerHTML = icon(pct < 0.15 ? 'moon' : pct < 0.5 ? 'cloudy' : 'sun', { size: 16 });
+    }
+  );
+
+  makeSlider(vTrack, vFill, 'volume',
+    () => {},
+    (pct) => {
+      document.getElementById('volumeIcon').innerHTML = icon(pct < 0.05 ? 'volume-mute' : 'volume', { size: 16 });
+    }
+  );
+
+  bFill.style.height = (SystemState.brightness * 100) + '%';
+  vFill.style.height = (SystemState.volume * 100) + '%';
+}
+
+/* --- Tiles --- */
+const TILES = [
+  { id: 'bluetooth', label: 'Bluetooth', icon: 'bluetooth', page: 1, active: () => SystemState.bluetoothOn, toggle: () => SystemState.toggle('bluetoothOn') },
+  { id: 'flash', label: 'Фонарик', icon: 'flash', page: 1, active: () => SystemState.flashOn, toggle: () => { SystemState.toggle('flashOn'); updateLockFlashlight(); } },
+  { id: 'airplane', label: 'Режим полета', icon: 'airplane', page: 1, active: () => SystemState.airplaneOn, toggle: () => { SystemState.toggle('airplaneOn'); if (SystemState.airplaneOn) { SystemState.wifiOn = false; SystemState.mobileOn = false; } updateCapsules(); } },
+  { id: 'rotate', label: 'Автоповорот', icon: 'rotate', page: 1, active: () => SystemState.rotateOn, toggle: () => SystemState.toggle('rotateOn') },
+  { id: 'dark', label: 'Темная тема', icon: 'moon', page: 1, active: () => SystemState.darkMode, toggle: () => SystemState.toggleTheme() },
+  { id: 'eco', label: 'Энергосбережение', icon: 'battery-eco', page: 1, active: () => SystemState.ecoOn, toggle: () => SystemState.toggle('ecoOn') },
+  { id: 'dnd', label: 'Не беспокоить', icon: 'bell', page: 1, active: () => SystemState.dndOn, toggle: () => SystemState.toggle('dndOn') },
+  { id: 'hotspot', label: 'Точка доступа', icon: 'hotspot', page: 1, active: () => SystemState.hotspotOn, toggle: () => SystemState.toggle('hotspotOn') },
+  { id: 'screenshot', label: 'Скриншот', icon: 'screenshot', page: 2, active: () => false, toggle: () => screenFlash() },
+  { id: 'record', label: 'Запись экрана', icon: 'record', page: 2, active: () => SystemState.recordingOn, toggle: () => SystemState.toggle('recordingOn') },
+  { id: 'nfc', label: 'NFC', icon: 'nfc', page: 2, active: () => SystemState.nfcOn, toggle: () => SystemState.toggle('nfcOn') },
+  { id: 'geo', label: 'Геолокация', icon: 'location', page: 2, active: () => SystemState.geoOn, toggle: () => SystemState.toggle('geoOn') }
+];
+
+function renderTiles() {
+  const p1 = document.getElementById('ccTilesPage1');
+  const p2 = document.getElementById('ccTilesPage2');
+  p1.innerHTML = ''; p2.innerHTML = '';
+  TILES.forEach(def => {
+    const tile = document.createElement('button');
+    tile.className = 'cc-tile' + (def.active() ? ' active' : '');
+    tile.innerHTML = '<div class="cc-tile-btn">' + icon(def.icon, { size: 22 }) + '</div><div class="cc-tile-label">' + def.label + '</div>';
+    tile.addEventListener('pointerup', () => {
+      def.toggle();
+      tile.classList.toggle('active', def.active());
+    });
+    (def.page === 1 ? p1 : p2).appendChild(tile);
+  });
+}
+
+let tilesStartX = 0, tilesPage = 0;
+function bindTilesSwipe() {
+  const wrap = document.getElementById('ccTilesPages');
+  wrap.addEventListener('pointerdown', (e) => { tilesStartX = e.clientX; });
+  wrap.addEventListener('pointerup', (e) => {
+    const dx = e.clientX - tilesStartX;
+    if (Math.abs(dx) > 60) {
+      tilesPage = Math.max(0, Math.min(1, tilesPage + (dx < 0 ? 1 : -1)));
+      wrap.style.transform = 'translate3d(-' + (tilesPage * 100) + '%,0,0)';
+      document.querySelectorAll('#ccPagerDots .dot').forEach((d, i) => d.classList.toggle('active', i === tilesPage));
+    }
+  });
+}
+
+/* --- Notifications --- */
+function renderNotifs() {
+  const list = document.getElementById('ccNotifList');
+  if (!list) return;
+  list.innerHTML = '';
+  SystemState.notifications.forEach(n => {
+    const card = document.createElement('div');
+    card.className = 'cc-notif';
+    card.dataset.id = n.id;
+    card.innerHTML = '<div class="cc-notif-icon" style="background:' + n.bg + '">' + icon(n.icon, { size: 18 }) + '</div><div class="cc-notif-body"><div class="cc-notif-title">' + n.title + '</div><div class="cc-notif-text">' + n.text + '</div><div class="cc-notif-time">' + n.time + '</div></div>';
+    list.appendChild(card);
+  });
+}
+
+function bindNotifSwipe() {
+  const list = document.getElementById('ccNotifList');
+  if (!list) return;
+  list.addEventListener('pointerdown', (e) => {
+    const card = e.target.closest('.cc-notif');
+    if (!card) return;
+    let startX = e.clientX, curX = 0, horizontal = null, dragging = true;
+    const onMove = (ev) => {
+      if (!dragging) return;
+      const dx = ev.clientX - startX;
+      if (horizontal === null) horizontal = Math.abs(dx) > 8;
+      if (horizontal) {
+        curX = dx;
+        card.style.transition = 'none';
+        card.style.transform = 'translate3d(' + dx + 'px,0,0)';
+      }
+    };
+    const onUp = () => {
+      dragging = false;
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerup', onUp);
+      card.style.transition = 'transform 350ms cubic-bezier(.22,1,.36,1),opacity 350ms';
+      if (Math.abs(curX) > 100) {
+        card.style.transform = 'translate3d(' + (curX > 0 ? 400 : -400) + 'px,0,0)';
+        card.style.opacity = '0';
+        setTimeout(() => {
+          SystemState.notifications = SystemState.notifications.filter(x => x.id !== card.dataset.id);
+          renderNotifs();
+        }, 350);
+      } else {
+        card.style.transform = '';
+      }
+    };
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', onUp);
+  });
+}
+
+document.getElementById('ccClearAllBtn')?.addEventListener('pointerup', () => {
+  SystemState.notifications = [];
+  renderNotifs();
+});
+
+/* --- CC Header --- */
+function bindCCHeader() {
+  document.getElementById('ccSettingsBtn').addEventListener('pointerup', () => {
+    closeCC();
+    openApp('settings');
+  });
+  document.getElementById('ccPowerBtn').addEventListener('pointerup', () => {
+    document.getElementById('ccPower').classList.add('open');
+  });
+  document.getElementById('ccEditBtn').addEventListener('pointerup', () => {
+    openCC('notifs');
+  });
+}
+
+/* --- Open/Close CC --- */
+function openCC(mode = 'controls') {
+  SystemState.ccOpen = true;
+  ccModule.classList.add('open');
+  ccSplit.classList.toggle('show-notifs', mode === 'notifs');
+  updateCapsules();
+  renderTiles();
+  renderNotifs();
+}
+function closeCC() {
+  SystemState.ccOpen = false;
+  ccModule.classList.remove('open');
+}
+window.openCC = openCC;
+window.closeCC = closeCC;
+
+document.getElementById('ccScrim').addEventListener('pointerup', closeCC);
+
+/* Свайп вниз от верхнего края — открыть шторку */
+let topSwipeY = 0;
+document.addEventListener('pointerdown', (e) => {
+  if (e.clientY < 30) topSwipeY = e.clientY;
+});
+document.addEventListener('pointermove', (e) => {
+  if (!topSwipeY) return;
+  if (e.clientY - topSwipeY > 60 && !SystemState.ccOpen && !SystemState.appOpen) {
+    const isRight = e.clientX > window.innerWidth / 2;
+    openCC(isRight ? 'controls' : 'notifs');
+    topSwipeY = 0;
+  }
+});
+document.addEventListener('pointerup', () => { topSwipeY = 0; });
+
+/* --- Popups --- */
+function openPopup(title, builder) {
+  document.getElementById('ccPopupTitle').textContent = title;
+  const body = document.getElementById('ccPopupBody');
+  body.innerHTML = '';
+  builder(body);
+  document.getElementById('ccPopup').classList.add('open');
+}
+function closePopup() {
+  document.getElementById('ccPopup').classList.remove('open');
+}
+document.getElementById('ccPopupClose').addEventListener('pointerup', closePopup);
+
+function openWifiPopup() {
+  openPopup('Wi-Fi', (body) => {
+    SystemState.wifiNetworks.forEach(n => {
+      const isActive = n.ssid === SystemState.activeWifi && SystemState.wifiOn;
+      const item = document.createElement('div');
+      item.className = 'cc-popup-item' + (isActive ? ' active' : '');
+      item.innerHTML = '<div class="cc-popup-item-icon">' + icon(n.secured ? 'lock' : 'wifi', { size: 16 }) + '</div><div class="cc-popup-item-text"><div class="cc-popup-item-title">' + n.ssid + '</div><div class="cc-popup-item-sub">' + n.status + '</div></div>';
+      item.addEventListener('pointerup', () => {
+        SystemState.activeWifi = n.ssid;
+        SystemState.wifiOn = true;
+        updateCapsules();
+        closePopup();
+      });
+      body.appendChild(item);
+    });
+    const done = document.createElement('button');
+    done.className = 'cc-popup-done';
+    done.textContent = 'Готово';
+    done.addEventListener('pointerup', closePopup);
+    body.appendChild(done);
+  });
+}
+
+function openMobilePopup() {
+  openPopup('Мобильная сеть', (body) => {
+    SystemState.carriers.forEach(c => {
+      const isActive = c.name === SystemState.carrier;
+      const item = document.createElement('div');
+      item.className = 'cc-popup-item' + (isActive ? ' active' : '');
+      item.innerHTML = '<div class="cc-popup-item-icon">' + icon('signal', { size: 16 }) + '</div><div class="cc-popup-item-text"><div class="cc-popup-item-title">' + c.name + '</div><div class="cc-popup-item-sub">' + c.status + '</div></div>';
+      item.addEventListener('pointerup', () => {
+        SystemState.carrier = c.name;
+        SystemState.mobileOn = true;
+        updateCapsules();
+        closePopup();
+      });
+      body.appendChild(item);
+    });
+    const done = document.createElement('button');
+    done.className = 'cc-popup-done';
+    done.textContent = 'Готово';
+    done.addEventListener('pointerup', closePopup);
+    body.appendChild(done);
+  });
+}
+
+/* --- Power menu --- */
+(function initPower() {
+  const powerEl = document.getElementById('ccPower');
+  const knob = document.getElementById('ccPowerKnob');
+  const track = knob.parentElement;
+  knob.innerHTML = icon('power', { size: 26 });
+
+  powerEl.addEventListener('pointerup', (e) => {
+    if (e.target === powerEl) powerEl.classList.remove('open');
+  });
+
+  let dragging = false, startY = 0, startPct = 0.5;
+  function getPct() {
+    const r = track.getBoundingClientRect();
+    const kr = knob.getBoundingClientRect();
+    return (kr.top + kr.height / 2 - r.top) / r.height;
+  }
+  function setPct(pct) {
+    pct = Math.max(0.05, Math.min(0.95, pct));
+    knob.style.top = (pct * 100) + '%';
+  }
+  knob.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    startY = e.clientY;
+    startPct = getPct();
+    e.stopPropagation();
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const r = track.getBoundingClientRect();
+    setPct(startPct + (e.clientY - startY) / r.height);
+  });
+  document.addEventListener('pointerup', () => {
+    if (!dragging) return;
+    dragging = false;
+    const pct = getPct();
+    if (pct <= 0.15 || pct >= 0.85) {
+      powerEl.classList.remove('open');
+      document.getElementById('app').style.transition = 'filter 400ms';
+      document.getElementById('app').style.filter = 'brightness(0)';
+      setTimeout(() => {
+        document.getElementById('app').style.filter = '';
+        document.getElementById('app').style.transition = '';
+      }, 1500);
+    } else {
+      setPct(0.5);
+    }
+  });
+})();
+
+/* ============================================================
+   APPS REGISTRY
+   ============================================================ */
+const APPS_REGISTRY = {};
+
+function registerApp(id, config) {
+  APPS_REGISTRY[id] = config;
+}
+
+function openApp(id) {
+  const cfg = APPS_REGISTRY[id];
+  if (!cfg) return openGenericApp(id);
+
+  /* Закрыть шторку */
+  closeCC();
+
+  const modal = document.getElementById('appModal');
+  const root = document.getElementById('appModalRoot');
+  root.innerHTML = '';
+  root.classList.remove('app-modal-inner');
+
+  /* Если config.open возвращает HTML — вставляем */
+  const content = cfg.open ? cfg.open() : null;
+  if (content && content.html) {
+    root.innerHTML = content.html;
+    if (content.bind) content.bind(root);
+  } else {
+    root.innerHTML = '<div class="app-modal-inner"><div class="app-modal-title">' + cfg.label + '</div><button class="app-modal-close" id="appCloseBtn">Закрыть</button></div>';
+    root.querySelector('#appCloseBtn').addEventListener('pointerup', closeApp);
+  }
+
+  modal.classList.add('open');
+  SystemState.set('appOpen', id);
+  modal.dataset.currentApp = id;
+}
+
+function closeApp() {
+  document.getElementById('appModal').classList.remove('open');
+  SystemState.set('appOpen', null);
+}
+
+document.getElementById('appModal').addEventListener('pointerup', (e) => {
+  if (e.target.id === 'appModal') closeApp();
+});
+
+function openGenericApp(id) {
+  const app = APPS.find(a => a.id === id);
+  if (!app) return;
+  openApp(id);
+}
+
+/* --- SETTINGS APP --- */
+registerApp('settings', {
+  label: 'Настройки',
+  open: () => {
+    const groups = [
+      { title: 'Связь', items: [
+        { id: 'wifi', title: 'Wi-Fi', icon: 'wifi', color: '#34c759', getValue: () => SystemState.wifiOn ? SystemState.activeWifi : 'Выкл', onClick: () => { SystemState.toggle('wifiOn'); refreshSettings(); } },
+        { id: 'bluetooth', title: 'Bluetooth', icon: 'bluetooth', color: '#007aff', toggle: { get: () => SystemState.bluetoothOn, set: v => SystemState.set('bluetoothOn', v) } },
+        { id: 'mobile', title: 'Мобильная сеть', icon: 'signal', color: '#30b0c7', getValue: () => SystemState.mobileOn ? SystemState.carrier : 'Выкл', onClick: () => { SystemState.toggle('mobileOn'); refreshSettings(); } }
+      ]},
+      { title: 'Персонализация', items: [
+        { id: 'wallpaper', title: 'Обои и стиль', icon: 'brush', color: '#ff9500', onClick: () => toggleAccentPanel() },
+        { id: 'display', title: 'Экран и яркость', icon: 'sun', color: '#ffcc00', toggle: { get: () => SystemState.darkMode, set: v => SystemState.setTheme(v ? 'dark' : 'light') } }
+      ]},
+      { title: 'Система', items: [
+        { id: 'battery', title: 'Батарея', icon: 'battery', color: '#34c759', getValue: () => SystemState.battery + '% · Осталось ~18 ч' },
+        { id: 'about', title: 'О телефоне', icon: 'info', color: '#636366', getValue: () => SystemState.deviceName, onClick: () => showAbout() }
+      ]}
+    ];
+
+    function renderMain() {
+      return '<div class="cos-settings-root"><div class="cos-settings-scroll"><h1 class="cos-header">Настройки</h1>' +
+        '<div class="cos-search">' + icon('search', { size: 18 }) + '<input type="text" id="settingsSearchInput" placeholder="Поиск настроек" autocomplete="off"></div>' +
+        '<div class="cos-card cos-account"><div class="cos-avatar">O</div><div class="cos-account-info"><div class="cos-account-name">OPPO User</div><div class="cos-account-sub">Аккаунт HeyTap · Облако 5 ГБ</div></div>' + icon('chevron-right', { size: 18 }) + '</div>' +
+        groups.map(g => '<div class="cos-group-title">' + g.title + '</div><div class="cos-card">' + g.items.map(item => {
+          const value = item.getValue ? item.getValue() : '';
+          const hasToggle = !!item.toggle;
+          const toggleOn = hasToggle ? item.toggle.get() : false;
+          return '<div class="cos-list-item" data-item="' + item.id + '" data-searchable="' + item.title.toLowerCase() + '"><div class="cos-list-icon" style="background:' + item.color + '">' + icon(item.icon, { size: 18 }) + '</div><div class="cos-list-text"><div class="cos-list-title">' + item.title + '</div>' + (value ? '<div class="cos-list-sub">' + value + '</div>' : '') + '</div>' + (hasToggle ? '<div class="cos-switch ' + (toggleOn ? 'on' : '') + '" data-switch="' + item.id + '"></div>' : icon('chevron-right', { size: 16 })) + '</div>';
+        }).join('') + '</div>').join('') +
+        '<div class="cos-accent-panel" id="accentPanel"></div>' +
+        '</div></div>';
+    }
+
+    function showAbout() {
+      const root = document.getElementById('appModalRoot');
+      root.innerHTML = '<div class="cos-settings-root"><div class="cos-settings-scroll"><button class="cos-about-back" id="aboutBackBtn">' + icon('chevron-left', { size: 20 }) + '<span>Настройки</span></button><h1 class="cos-header">О телефоне</h1>' +
+        '<div class="cos-card cos-about-hero"><div class="cos-about-device">' + SystemState.deviceName + '</div><div class="cos-about-os">' + SystemState.systemVersion + '</div></div>' +
+        '<div class="cos-card">' +
+        '<div class="cos-list-item"><div class="cos-list-icon" style="background:#007aff">' + icon('theme', { size: 18 }) + '</div><div class="cos-list-text"><div class="cos-list-title">ColorOS</div><div class="cos-list-sub">' + SystemState.systemVersion + '</div></div></div>' +
+        '<div class="cos-list-item"><div class="cos-list-icon" style="background:#34c759">' + icon('calculator', { size: 18 }) + '</div><div class="cos-list-text"><div class="cos-list-title">Android</div><div class="cos-list-sub">' + SystemState.androidVersion + '</div></div></div>' +
+        '<div class="cos-list-item"><div class="cos-list-icon" style="background:#ff9500">' + icon('settings', { size: 18 }) + '</div><div class="cos-list-text"><div class="cos-list-title">Процессор</div><div class="cos-list-sub">' + SystemState.cpu + '</div></div></div>' +
+        '<div class="cos-list-item"><div class="cos-list-icon" style="background:#af52de">' + icon('files', { size: 18 }) + '</div><div class="cos-list-text"><div class="cos-list-title">ОЗУ</div><div class="cos-list-sub">' + SystemState.ram + '</div></div></div>' +
+        '<div class="cos-list-item"><div class="cos-list-icon" style="background:#636366">' + icon('info', { size: 18 }) + '</div><div class="cos-list-text"><div class="cos-list-title">Накопитель</div><div class="cos-list-sub">' + SystemState.storage + '</div></div></div>' +
+        '</div></div></div>';
+      root.querySelector('#aboutBackBtn').addEventListener('pointerup', () => refreshSettings());
+    }
+
+    function refreshSettings() {
+      const root = document.getElementById('appModalRoot');
+      root.innerHTML = renderMain();
+      bindSettings(root);
+    }
+
+    function bindSettings(root) {
+      root.querySelectorAll('.cos-list-item').forEach(itemEl => {
+        const id = itemEl.dataset.item;
+        let item;
+        groups.forEach(g => g.items.forEach(it => { if (it.id === id) item = it; }));
+        if (!item) return;
+        const sw = itemEl.querySelector('.cos-switch');
+        if (sw && item.toggle) {
+          sw.addEventListener('pointerup', (e) => {
+            e.stopPropagation();
+            item.toggle.set(!item.toggle.get());
+            sw.classList.toggle('on', item.toggle.get());
+          });
+        }
+        if (item.onClick && !item.toggle) {
+          itemEl.addEventListener('pointerup', () => item.onClick());
+        }
+      });
+
+      const searchInput = root.querySelector('#settingsSearchInput');
+      if (searchInput) {
+        searchInput.addEventListener('input', () => {
+          const q = searchInput.value.trim().toLowerCase();
+          root.querySelectorAll('.cos-list-item').forEach(el => {
+            el.classList.toggle('hidden', q && !el.dataset.searchable.includes(q));
+          });
+        });
+      }
+
+      const panel = root.querySelector('#accentPanel');
+      if (panel) {
+        panel.innerHTML = '<div class="cos-accent-label">Акцентный цвет</div><div class="cos-accent-swatches">' + SystemState.accentPresets.map(c => '<button class="cos-accent-swatch ' + (c === SystemState.accentColor ? 'active' : '') + '" data-color="' + c + '" style="background:' + c + '"></button>').join('') + '</div>';
+        panel.querySelectorAll('.cos-accent-swatch').forEach(btn => {
+          btn.addEventListener('pointerup', (e) => {
+            e.stopPropagation();
+            SystemState.setAccent(btn.dataset.color);
+            panel.querySelectorAll('.cos-accent-swatch').forEach(b => b.classList.toggle('active', b.dataset.color === btn.dataset.color));
+          });
+        });
+      }
+    }
+
+    function toggleAccentPanel() {
+      const panel = document.getElementById('accentPanel');
+      if (panel) panel.classList.toggle('open');
+    }
+
+    return {
+      html: renderMain(),
+      bind: (root) => bindSettings(root)
+    };
+  }
+});
+
+/* --- CAMERA APP --- */
+registerApp('camera', {
+  label: 'Камера',
+  open: () => {
+    const camState = { flash: 'auto', hdr: false, timer: 0, format: '4:3', zoom: 1, mode: 'photo', lastPhoto: null, focus: { x: 50, y: 50 } };
+    const MODES = [
+      { id: 'night', label: 'Ночь' },
+      { id: 'video', label: 'Видео' },
+      { id: 'photo', label: 'Фото' },
+      { id: 'portrait', label: 'Портрет' },
+      { id: 'pro', label: 'Профи' }
+    ];
+    const ZOOMS = [0.6, 1, 2, 5];
+
+    const html = '<div class="cos-camera-root">' +
+      '<div class="cos-cam-viewfinder" id="camViewfinder" data-format="4:3">' +
+        '<div class="cos-cam-scene" id="camScene">' +
+          '<div class="cos-cam-sky"></div><div class="cos-cam-sun"></div>' +
+          '<div class="cos-cam-mountains cos-cam-mountains-back"></div><div class="cos-cam-mountains cos-cam-mountains-front"></div>' +
+        '</div>' +
+        '<div class="cos-cam-grid"><div class="cos-cam-grid-line cos-cam-grid-v1"></div><div class="cos-cam-grid-line cos-cam-grid-v2"></div><div class="cos-cam-grid-line cos-cam-grid-h1"></div><div class="cos-cam-grid-line cos-cam-grid-h2"></div></div>' +
+        '<div class="cos-cam-focus" id="camFocus" style="left:50%;top:50%"></div>' +
+      '</div>' +
+      '<div class="cos-cam-topbar">' +
+        '<button class="cos-cam-tool" id="camFlashBtn" data-active="true">' + icon('flash', { size: 16 }) + '<span id="camFlashLabel">Авто</span></button>' +
+        '<button class="cos-cam-tool" id="camHdrBtn"><span>HDR</span></button>' +
+        '<button class="cos-cam-tool" id="camTimerBtn">' + icon('timer', { size: 16 }) + '<span id="camTimerLabel">Выкл</span></button>' +
+        '<button class="cos-cam-tool" id="camFormatBtn"><span id="camFormatLabel">4:3</span></button>' +
+      '</div>' +
+      '<div class="cos-cam-zooms">' + ZOOMS.map(z => '<button class="cos-cam-zoom ' + (z === 1 ? 'active' : '') + '" data-zoom="' + z + '">' + z + 'x</button>').join('') + '</div>' +
+      '<div class="cos-cam-modes">' + MODES.map(m => '<button class="cos-cam-mode ' + (m.id === 'photo' ? 'active' : '') + '" data-mode="' + m.id + '">' + m.label + '</button>').join('') + '</div>' +
+      '<div class="cos-cam-bottom">' +
+        '<button class="cos-cam-thumb" id="camThumb"></button>' +
+        '<button class="cos-cam-shutter" id="camShutter"><span class="cos-cam-shutter-inner"></span></button>' +
+        '<button class="cos-cam-switch" id="camSwitch">' + icon('rotate', { size: 22 }) + '</button>' +
+      '</div>' +
+    '</div>';
+
+    return {
+      html,
+      bind: (root) => {
+        const vf = root.querySelector('#camViewfinder');
+        vf.addEventListener('pointerdown', (e) => {
+          const r = vf.getBoundingClientRect();
+          const x = ((e.clientX - r.left) / r.width) * 100;
+          const y = ((e.clientY - r.top) / r.height) * 100;
+          const focus = root.querySelector('#camFocus');
+          focus.style.left = x + '%';
+          focus.style.top = y + '%';
+        });
+
+        root.querySelectorAll('.cos-cam-zoom').forEach(b => {
+          b.addEventListener('pointerup', () => {
+            camState.zoom = parseFloat(b.dataset.zoom);
+            root.querySelector('#camScene').style.transform = 'scale(' + camState.zoom + ')';
+            root.querySelectorAll('.cos-cam-zoom').forEach(x => x.classList.toggle('active', x.dataset.zoom === b.dataset.zoom));
+          });
+        });
+
+        root.querySelectorAll('.cos-cam-mode').forEach(b => {
+          b.addEventListener('pointerup', () => {
+            root.querySelectorAll('.cos-cam-mode').forEach(x => x.classList.toggle('active', x === b));
+          });
+        });
+
+        root.querySelector('#camFlashBtn').addEventListener('pointerup', () => {
+          const order = ['auto', 'on', 'off'];
+          const idx = order.indexOf(camState.flash);
+          camState.flash = order[(idx + 1) % order.length];
+          root.querySelector('#camFlashLabel').textContent = camState.flash === 'on' ? 'Вкл' : camState.flash === 'off' ? 'Выкл' : 'Авто';
+        });
+
+        root.querySelector('#camFormatBtn').addEventListener('pointerup', () => {
+          const order = ['4:3', '16:9', 'full'];
+          const idx = order.indexOf(camState.format);
+          camState.format = order[(idx + 1) % order.length];
+          vf.dataset.format = camState.format;
+          root.querySelector('#camFormatLabel').textContent = camState.format.toUpperCase();
+        });
+
+        root.querySelector('#camShutter').addEventListener('pointerup', () => {
+          screenFlash();
+          setTimeout(() => screenFlash(), 180);
+        });
+      }
+    };
+  }
+});
+
+/* --- CALCULATOR APP --- */
+registerApp('calculator', {
+  label: 'Калькулятор',
+  open: () => {
+    const st = { display: '0', expression: '', previous: null, operator: null, waiting: false, justEvaluated: false };
+    const BUTTONS = [
+      { l: 'C', t: 'fn', a: 'clear' }, { l: '±', t: 'fn', a: 'sign' }, { l: '%', t: 'fn', a: 'percent' }, { l: '÷', t: 'op', a: 'op', v: '÷' },
+      { l: '7', t: 'num', a: 'digit' }, { l: '8', t: 'num', a: 'digit' }, { l: '9', t: 'num', a: 'digit' }, { l: '×', t: 'op', a: 'op', v: '×' },
+      { l: '4', t: 'num', a: 'digit' }, { l: '5', t: 'num', a: 'digit' }, { l: '6', t: 'num', a: 'digit' }, { l: '−', t: 'op', a: 'op', v: '−' },
+      { l: '1', t: 'num', a: 'digit' }, { l: '2', t: 'num', a: 'digit' }, { l: '3', t: 'num', a: 'digit' }, { l: '+', t: 'op', a: 'op', v: '+' },
+      { l: '0', t: 'num', a: 'digit', wide: true }, { l: ',', t: 'num', a: 'decimal' }, { l: '=', t: 'eq', a: 'equals' }
+    ];
+    const html = '<div class="cos-calc-root">' +
+      '<div class="cos-calc-display"><div class="cos-calc-expression" id="calcExpression"></div><div class="cos-calc-result" id="calcResult">0</div></div>' +
+      '<div class="cos-calc-history" id="calcHistory"></div>' +
+      '<div class="cos-calc-pad">' + BUTTONS.map(b => '<button class="cos-calc-btn cos-calc-btn-' + b.t + (b.wide ? ' cos-calc-btn-wide' : '') + '" data-action="' + b.a + '"' + (b.v ? ' data-value="' + b.v + '"' : '') + '>' + b.l + '</button>').join('') + '</div>' +
+    '</div>';
+    return {
+      html,
+      bind: (root) => {
+        function upd() {
+          root.querySelector('#calcResult').textContent = st.display.replace('.', ',');
+          root.querySelector('#calcExpression').textContent = st.expression;
+        }
+        function inputDigit(d) {
+          if (st.waiting || st.justEvaluated) { st.display = d; st.waiting = false; st.justEvaluated = false; }
+          else if (st.display === '0') st.display = d;
+          else if (st.display.length < 15) st.display += d;
+        }
+        function inputDecimal() {
+          if (st.waiting || st.justEvaluated) { st.display = '0.'; st.waiting = false; st.justEvaluated = false; return; }
+          if (!st.display.includes('.')) st.display += '.';
+        }
+        function compute(a, b, op) {
+          let r;
+          if (op === '+') r = a + b;
+          else if (op === '−') r = a - b;
+          else if (op === '×') r = a * b;
+          else if (op === '÷') r = b === 0 ? NaN : a / b;
+          if (typeof r === 'number' && !isNaN(r)) r = parseFloat(r.toPrecision(12));
+          return r;
+        }
+        root.querySelectorAll('.cos-calc-btn').forEach(btn => {
+          btn.addEventListener('pointerup', () => {
+            const a = btn.dataset.action, v = btn.dataset.value, l = btn.textContent;
+            if (a === 'digit') inputDigit(l);
+            else if (a === 'decimal') inputDecimal();
+            else if (a === 'clear') { st.display = '0'; st.expression = ''; st.previous = null; st.operator = null; st.waiting = false; st.justEvaluated = false; }
+            else if (a === 'sign') { if (st.display !== '0') st.display = st.display.startsWith('-') ? st.display.slice(1) : '-' + st.display; }
+            else if (a === 'percent') st.display = String(parseFloat(st.display) / 100);
+            else if (a === 'op') {
+              const cur = parseFloat(st.display);
+              if (st.operator && !st.waiting && st.previous !== null) {
+                const r = compute(st.previous, cur, st.operator);
+                st.display = String(r);
+                st.previous = r;
+              } else st.previous = cur;
+              st.operator = v;
+              st.waiting = true;
+              st.expression = st.previous + ' ' + v;
+            } else if (a === 'equals') {
+              if (st.operator && st.previous !== null) {
+                const cur = parseFloat(st.display);
+                const r = compute(st.previous, cur, st.operator);
+                st.display = isNaN(r) ? 'Ошибка' : String(r);
+                st.expression = '';
+                st.previous = null; st.operator = null; st.waiting = false; st.justEvaluated = true;
+              } else st.justEvaluated = true;
+            }
+            upd();
+          });
+        });
+      }
+    };
+  }
+});
+
+/* --- CLOCK APP --- */
+registerApp('clock', {
+  label: 'Часы',
+  open: () => {
+    const html = '<div class="cos-clock-root"><div class="cos-clock-scroll">' +
+      '<div class="cos-clock-tab active" data-tab="alarm"><h1 class="cos-header">Будильник</h1>' +
+      '<div class="cos-alarm-card"><div><div class="cos-alarm-time">07:30</div><div class="cos-alarm-label">Пн, Вт, Ср, Чт, Пт</div></div><div class="cos-switch on"></div></div>' +
+      '<div class="cos-alarm-card"><div><div class="cos-alarm-time">08:45</div><div class="cos-alarm-label">Выходные</div></div><div class="cos-switch on"></div></div>' +
+      '<div class="cos-alarm-card disabled"><div><div class="cos-alarm-time">10:00</div><div class="cos-alarm-label">Ежедневно</div></div><div class="cos-switch"></div></div>' +
+      '</div>' +
+      '<div class="cos-clock-tab" data-tab="world"><div class="cos-world-header"><div class="cos-world-clock" data-clock="hms">00:00:00</div><div class="cos-world-date" data-date="full">Понедельник</div></div>' +
+      '<div class="cos-card cos-world-card"><div><div class="cos-world-city-name">Москва</div><div class="cos-world-city-offset">+3 ч</div></div><div class="cos-world-city-time">00:00</div></div>' +
+      '<div class="cos-card cos-world-card"><div><div class="cos-world-city-name">Токио</div><div class="cos-world-city-offset">+9 ч</div></div><div class="cos-world-city-time">00:00</div></div>' +
+      '<div class="cos-card cos-world-card"><div><div class="cos-world-city-name">Лондон</div><div class="cos-world-city-offset">GMT</div></div><div class="cos-world-city-time">00:00</div></div>' +
+      '<div class="cos-card cos-world-card"><div><div class="cos-world-city-name">Нью-Йорк</div><div class="cos-world-city-offset">-5 ч</div></div><div class="cos-world-city-time">00:00</div></div>' +
+      '</div>' +
+      '<div class="cos-clock-tab" data-tab="stopwatch"><div class="cos-stopwatch-wrap"><div class="cos-stopwatch-circle"><div class="cos-stopwatch-time" id="swTime">00:00.00</div></div>' +
+      '<div class="cos-stopwatch-buttons"><button class="cos-capsule-btn" id="swLap">Круг</button><button class="cos-capsule-btn accent" id="swStart">Старт</button></div>' +
+      '<div class="cos-stopwatch-laps" id="swLaps"></div></div></div>' +
+      '</div>' +
+      '<nav class="cos-floating-tabs">' +
+      '<button class="cos-floating-tab active" data-tab="alarm">Будильник</button>' +
+      '<button class="cos-floating-tab" data-tab="world">Часы</button>' +
+      '<button class="cos-floating-tab" data-tab="stopwatch">Секундомер</button>' +
+      '</nav></div>';
+    return {
+      html,
+      bind: (root) => {
+        root.querySelectorAll('.cos-floating-tab').forEach(t => {
+          t.addEventListener('pointerup', () => {
+            root.querySelectorAll('.cos-floating-tab').forEach(x => x.classList.toggle('active', x === t));
+            root.querySelectorAll('.cos-clock-tab').forEach(x => x.classList.toggle('active', x.dataset.tab === t.dataset.tab));
+          });
+        });
+      }
+    };
+  }
+});
+
+/* --- PHONE APP --- */
+registerApp('phone', {
+  label: 'Телефон',
+  open: () => {
+    const calls = [
+      { name: 'Анна Петрова', type: 'incoming', time: '14:32', date: 'Сегодня' },
+      { name: 'Максим Иванов', type: 'missed', time: '12:15', date: 'Сегодня' },
+      { name: 'Дмитрий', type: 'outgoing', time: '10:04', date: 'Сегодня' },
+      { name: 'Мама', type: 'incoming', time: '21:30', date: 'Вчера' }
+    ];
+    const html = '<div class="cos-phone-root"><div class="cos-phone-scroll"><div class="cos-phone-tab active" data-tab="calls"><h1 class="cos-header">Телефон</h1>' +
+      calls.map(c => '<div class="cos-card cos-call-item"><div class="cos-call-type ' + (c.type === 'missed' ? 'missed' : '') + '">' + (c.type === 'incoming' ? '↙' : c.type === 'outgoing' ? '↗' : '✕') + '</div><div class="cos-call-info"><div class="cos-call-name ' + (c.type === 'missed' ? 'missed' : '') + '">' + c.name + '</div><div class="cos-call-meta">' + c.date + ' · ' + c.time + '</div></div></div>').join('') +
+      '</div></div>' +
+      '<nav class="cos-floating-tabs"><button class="cos-floating-tab active" data-tab="calls">Вызовы</button><button class="cos-floating-tab" data-tab="contacts">Контакты</button></nav></div>';
+    return { html, bind: () => {} };
+  }
+});
+
+/* --- MANAGER APP --- */
+registerApp('manager', {
+  label: 'Диспетчер',
+  open: () => {
+    const html = '<div class="cos-manager-root"><div class="cos-manager-scroll">' +
+      '<h1 class="cos-header">Диспетчер</h1>' +
+      '<div class="cos-mgr-ring-wrap">' +
+        '<div class="cos-mgr-ring">' +
+          '<svg class="cos-mgr-ring-svg" viewBox="0 0 220 220">' +
+            '<defs><linearGradient id="ringGradDefault" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3d8bff"/><stop offset="100%" stop-color="#8a4fff"/></linearGradient></defs>' +
+            '<circle cx="110" cy="110" r="92" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="12"/>' +
+            '<circle id="mgrRingProgress" cx="110" cy="110" r="92" fill="none" stroke="url(#ringGradDefault)" stroke-width="12" stroke-linecap="round" stroke-dasharray="578" stroke-dashoffset="35" transform="rotate(-90 110 110)"/>' +
+          '</svg>' +
+          '<div class="cos-mgr-ring-content"><div class="cos-mgr-score" id="mgrScore">94</div><div class="cos-mgr-label" id="mgrLabel">Требуется оптимизация</div></div>' +
+        '</div>' +
+        '<button class="cos-mgr-optimize-btn" id="mgrOptimizeBtn">Оптимизировать</button>' +
+      '</div>' +
+      '<div class="cos-mgr-tools">' +
+        '<div class="cos-card cos-mgr-tool"><div class="cos-mgr-tool-icon" style="background:#ff9500">' + icon('broom', { size: 22 }) + '</div><div class="cos-mgr-tool-title">Очистка памяти</div><div class="cos-mgr-tool-sub" id="mgrMemSub">Можно очистить 2.4 ГБ</div></div>' +
+        '<div class="cos-card cos-mgr-tool"><div class="cos-mgr-tool-icon" style="background:#007aff">' + icon('shield', { size: 22 }) + '</div><div class="cos-mgr-tool-title">Проверка безопасности</div><div class="cos-mgr-tool-sub" id="mgrSecSub">Угроз не найдено</div></div>' +
+        '<div class="cos-card cos-mgr-tool"><div class="cos-mgr-tool-icon" style="background:#34c759">' + icon('files', { size: 22 }) + '</div><div class="cos-mgr-tool-title">Управление приложениями</div><div class="cos-mgr-tool-sub">42 приложения</div></div>' +
+        '<div class="cos-card cos-mgr-tool"><div class="cos-mgr-tool-icon" style="background:#30b0c7">' + icon('payment', { size: 22 }) + '</div><div class="cos-mgr-tool-title">Защита платежей</div><div class="cos-mgr-tool-sub">Активно</div></div>' +
+      '</div>' +
+      '</div></div>';
+    return {
+      html,
+      bind: (root) => {
+        let optimizing = false;
+        const btn = root.querySelector('#mgrOptimizeBtn');
+        btn.addEventListener('pointerup', () => {
+          if (optimizing) return;
+          if (root.querySelector('#mgrScore').textContent === '100') {
+            root.querySelector('#mgrScore').textContent = '94';
+            root.querySelector('#mgrLabel').textContent = 'Требуется оптимизация';
+            btn.textContent = 'Оптимизировать';
+            root.querySelector('#mgrRingProgress').setAttribute('stroke-dashoffset', '35');
+            root.querySelector('#mgrMemSub').textContent = 'Можно очистить 2.4 ГБ';
+            return;
+          }
+          optimizing = true;
+          btn.textContent = 'Очистка кэша...';
+          setTimeout(() => btn.textContent = 'Проверка защиты...', 1000);
+          setTimeout(() => {
+            root.querySelector('#mgrScore').textContent = '100';
+            root.querySelector('#mgrLabel').textContent = 'Оптимизировано';
+            btn.textContent = 'Оптимизировано ✓';
+            root.querySelector('#mgrRingProgress').setAttribute('stroke-dashoffset', '0');
+            root.querySelector('#mgrMemSub').textContent = 'Очищено';
+            optimizing = false;
+          }, 2000);
+        });
+      }
+    };
+  }
+});
+
+/* --- WEATHER APP --- */
+registerApp('weather', {
+  label: 'Погода',
+  open: () => {
+    const isRain = SystemState.weather === 'rain';
+    const hourly = [];
+    for (let i = 0; i < 12; i++) hourly.push({ h: (new Date().getHours() + i) % 24, t: 19 - Math.floor(i / 3), ic: i < 3 ? 'sunny' : i < 6 ? 'cloudy' : i < 9 ? 'rain' : 'sunny' });
+    const daily = [
+      { day: 'Сегодня', ic: 'sunny', hi: 21, lo: 13 },
+      { day: 'Пн', ic: 'cloudy', hi: 22, lo: 14 },
+      { day: 'Вт', ic: 'cloudy', hi: 20, lo: 15 },
+      { day: 'Ср', ic: 'rain', hi: 18, lo: 12 },
+      { day: 'Чт', ic: 'sunny', hi: 23, lo: 15 },
+      { day: 'Пт', ic: 'sunny', hi: 24, lo: 16 },
+      { day: 'Сб', ic: 'cloudy', hi: 22, lo: 14 }
+    ];
+    const html = '<div class="cos-weather-root ' + (isRain ? 'rainy' : '') + '">' +
+      '<div class="cos-weather-sun"></div>' +
+      '<div class="cos-weather-clouds"><div class="cos-weather-cloud cloud-1"></div><div class="cos-weather-cloud cloud-2"></div><div class="cos-weather-cloud cloud-3"></div></div>' +
+      '<div class="cos-weather-scroll">' +
+        '<div class="cos-weather-main"><div class="cos-weather-city">Санкт-Петербург</div><div class="cos-weather-temp">+' + (isRain ? 14 : 19) + '°</div><div class="cos-weather-cond">' + (isRain ? 'Дождь' : 'Переменная облачность') + ' • Макс. +' + (isRain ? 16 : 21) + '°, Мин. +' + (isRain ? 11 : 13) + '°</div></div>' +
+        '<div class="cos-card"><div class="cos-weather-card-title">Почасовой прогноз</div><div class="cos-weather-hourly">' +
+          hourly.map(h => '<div class="cos-weather-hour"><div class="cos-weather-hour-time">' + pad2(h.h) + ':00</div><div class="cos-weather-hour-icon">' + icon(h.ic, { size: 22 }) + '</div><div class="cos-weather-hour-temp">+' + h.t + '°</div></div>').join('') +
+        '</div></div>' +
+        '<div class="cos-card"><div class="cos-weather-card-title">Прогноз на 7 дней</div>' +
+          daily.map(d => '<div class="cos-weather-day"><div class="cos-weather-day-name">' + d.day + '</div><div class="cos-weather-day-icon">' + icon(d.ic, { size: 20 }) + '</div><div class="cos-weather-day-bar"><div class="cos-weather-day-bar-fill" style="left:' + ((d.lo - 10) / 16 * 100) + '%;right:' + ((24 - d.hi) / 16 * 100) + '%"></div></div><div class="cos-weather-day-temps"><span class="cos-weather-day-low">+' + d.lo + '°</span><span class="cos-weather-day-high">+' + d.hi + '°</span></div></div>').join('') +
+        '</div>' +
+        '<div class="cos-weather-mini-grid">' +
+          '<div class="cos-card cos-weather-mini"><div class="cos-weather-mini-title">УФ-индекс</div><div class="cos-weather-mini-value">3</div><div class="cos-weather-mini-sub">Средний</div></div>' +
+          '<div class="cos-card cos-weather-mini"><div class="cos-weather-mini-title">Влажность</div><div class="cos-weather-mini-value">64%</div><div class="cos-weather-mini-sub">Точка росы +11°</div></div>' +
+          '<div class="cos-card cos-weather-mini"><div class="cos-weather-mini-title">Ветер</div><div class="cos-weather-mini-value">4 <small>м/с</small></div><div class="cos-weather-mini-sub">Направление СЗ</div></div>' +
+          '<div class="cos-card cos-weather-mini"><div class="cos-weather-mini-title">Давление</div><div class="cos-weather-mini-value">762</div><div class="cos-weather-mini-sub">мм рт. ст.</div></div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+    return { html, bind: () => {} };
+  }
+});
+
+/* --- GENERIC APPS --- */
+const GENERIC_APPS_CFG = [
+  { id: 'messages', label: 'Сообщения', icon: 'message', bg: 'linear-gradient(135deg,#5ac8fa,#007aff)', subtitle: 'Обмен сообщениями и чаты', description: 'Здесь будут отображаться ваши диалоги, уведомления и вложения.' },
+  { id: 'browser', label: 'Браузер', icon: 'browser', bg: 'linear-gradient(135deg,#5ac8fa,#32ade6)', subtitle: 'Быстрый и безопасный веб', description: 'Браузер с поддержкой вкладок, режима инкогнито и синхронизацией.' },
+  { id: 'gallery', label: 'Фото', icon: 'gallery', bg: 'linear-gradient(135deg,#ffffff,#f0f0f0)', subtitle: 'Ваша медиатека', description: 'Галерея с умной сортировкой и AI-поиском по содержимому снимков.' },
+  { id: 'calendar', label: 'Календарь', icon: 'calendar', bg: 'linear-gradient(135deg,#ffffff,#f0f0f0)', subtitle: 'События и напоминания', description: 'Календарь с поддержкой нескольких учётных записей.' },
+  { id: 'notes', label: 'Заметки', icon: 'notes', bg: 'linear-gradient(135deg,#ffd60a,#ffb300)', subtitle: 'Записывайте идеи', description: 'Заметки с форматированием, чек-листами и вложениями.' },
+  { id: 'recorder', label: 'Диктофон', icon: 'recorder', bg: 'linear-gradient(135deg,#ff453a,#d70015)', subtitle: 'Запись звука', description: 'Диктофон с высоким качеством записи и шумоподавлением.' },
+  { id: 'files', label: 'Мои файлы', icon: 'files', bg: 'linear-gradient(135deg,#ffcc00,#ff9500)', subtitle: 'Файловый менеджер', description: 'Управление файлами: категории, облако, архив, корзина.' },
+  { id: 'music', label: 'Музыка', icon: 'music', bg: 'linear-gradient(135deg,#ff2e63,#ff006e)', subtitle: 'Плеер и библиотека', description: 'Музыкальный плеер с эквалайзером и плейлистами.' },
+  { id: 'video', label: 'Видео', icon: 'video', bg: 'linear-gradient(135deg,#5856d6,#3634a3)', subtitle: 'Видеоплеер', description: 'Просмотр видео в высоком качестве с поддержкой HDR.' },
+  { id: 'theme', label: 'Магазин тем', icon: 'theme', bg: 'linear-gradient(135deg,#ff9500,#ff2e63)', subtitle: 'Персонализация', description: 'Магазин тем, обоев, шрифтов и иконок.' }
+];
+
+GENERIC_APPS_CFG.forEach(app => {
+  registerApp(app.id, {
+    label: app.label,
+    open: () => ({
+      html: '<div class="cos-generic-root"><div class="cos-generic-bg" style="background:' + app.bg + '"></div>' +
+        '<div class="cos-generic-content">' +
+        '<button class="cos-generic-back" id="genBackBtn">' + icon('chevron-left', { size: 20 }) + '<span>Назад</span></button>' +
+        '<div class="cos-generic-hero">' +
+          '<div class="cos-generic-icon" style="background:' + app.bg + '">' + icon(app.icon, { size: 46 }) + '</div>' +
+          '<h1 class="cos-generic-title">' + app.label + '</h1>' +
+          '<div class="cos-generic-subtitle">' + app.subtitle + '</div>' +
+        '</div>' +
+        '<div class="cos-card cos-generic-desc-card"><div class="cos-generic-desc">' + app.description + '</div></div>' +
+        '<div class="cos-generic-hint">Прототип · ' + SystemState.systemVersion + '</div>' +
+        '</div></div>',
+      bind: (root) => {
+        root.querySelector('#genBackBtn').addEventListener('pointerup', closeApp);
+      }
+    })
+  });
+});
+
+/* --- Folder modal --- */
+function openFolderModal() {
+  const modal = document.getElementById('folderModal');
+  const root = document.getElementById('folderModalRoot');
+  root.innerHTML = '<div class="folder-modal-inner"><div class="folder-modal-title">Папка</div><div class="folder-modal-grid">' +
+    FOLDER_APPS.map(id => {
+      const a = APPS.find(x => x.id === id);
+      return '<button class="folder-modal-app" data-app="' + a.id + '"><div class="folder-modal-icon" style="background:' + a.bg + '">' + icon(a.icon, { size: 32 }) + '</div><span class="folder-modal-label">' + a.label + '</span></button>';
+    }).join('') +
+    '</div><button class="folder-modal-close" id="folderCloseBtn">Закрыть</button></div>';
+  modal.classList.add('open');
+  root.querySelectorAll('.folder-modal-app').forEach(el => {
+    el.addEventListener('pointerup', () => {
+      modal.classList.remove('open');
+      openApp(el.dataset.app);
+    });
+  });
+  root.querySelector('#folderCloseBtn').addEventListener('pointerup', () => modal.classList.remove('open'));
+}
+
+/* ============================================================
+   RAIN CANVAS
+   ============================================================ */
+const rainCanvas = document.getElementById('rainCanvas');
+const rainCtx = rainCanvas.getContext('2d');
+let drops = [], rainRunning = false;
+
+function resizeRain() {
+  const r = document.getElementById('app').getBoundingClientRect();
+  rainCanvas.width = r.width;
+  rainCanvas.height = r.height;
+  drops = [];
+  for (let i = 0; i < 140; i++) drops.push({
+    x: Math.random() * rainCanvas.width,
+    y: Math.random() * rainCanvas.height,
+    len: 8 + Math.random() * 14,
+    speed: 6 + Math.random() * 8,
+    op: 0.2 + Math.random() * 0.45
+  });
+}
+
+function drawRain() {
+  rainCtx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+  rainCtx.strokeStyle = 'rgba(200,220,255,0.85)';
+  rainCtx.lineCap = 'round';
+  drops.forEach(d => {
+    rainCtx.globalAlpha = d.op;
+    rainCtx.lineWidth = 1.2;
+    rainCtx.beginPath();
+    rainCtx.moveTo(d.x, d.y);
+    rainCtx.lineTo(d.x - 1, d.y + d.len);
+    rainCtx.stroke();
+    d.y += d.speed;
+    d.x -= 0.5;
+    if (d.y > rainCanvas.height + 20) { d.y = -20; d.x = Math.random() * rainCanvas.width; }
+  });
+  rainCtx.globalAlpha = 1;
+  if (rainRunning) requestAnimationFrame(drawRain);
+}
+
+function startRain() {
+  if (rainRunning) return;
+  resizeRain();
+  rainRunning = true;
+  drawRain();
+}
+function stopRain() {
+  rainRunning = false;
+  rainCtx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+}
+
+SystemState.on('weather', (w) => {
+  const wp = document.getElementById('wallpaper');
+  if (w === 'rain') { wp.classList.add('rain'); startRain(); }
+  else { wp.classList.remove('rain'); stopRain(); }
+});
+window.addEventListener('resize', () => { if (rainRunning) resizeRain(); });
+
+/* ============================================================
+   FLASH EFFECT
+   ============================================================ */
+function screenFlash() {
+  const f = document.getElementById('screenFlash');
+  f.classList.add('on');
+  setTimeout(() => f.classList.remove('on'), 120);
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+SystemState.applyAccent();
+buildLockScreen();
+buildHomeScreen();
+buildControlCenter();
+showScreen('lock');
+
+/* Экспорт для отладки */
+window.CC = { open: openCC, close: closeCC, state: SystemState };
+console.log('%c ColorOS 17 · Find X9 Ultra ', 'background:#1E6BFF;color:#fff;padding:4px 8px;border-radius:4px;font-weight:bold;', '\nПрототип загружен.');
+</script>
+</body>
+</html>
